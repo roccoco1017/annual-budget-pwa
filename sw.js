@@ -1,7 +1,7 @@
-/* Annual Budget PWA Service Worker — Offline-First Stale-While-Revalidate */
+/* Annual Budget PWA Service Worker — Network-First Navigation + Cache-First Static Assets */
 'use strict';
 
-var CACHE_NAME = 'annual-budget-pwa-v1';
+var CACHE_NAME = 'annual-budget-pwa-v2';
 var PRECACHE_URLS = [
   './',
   './index.html',
@@ -70,14 +70,48 @@ function shouldBypassRequest(request) {
   return false;
 }
 
+function isNavigationRequest(request) {
+  if (request.mode === 'navigate') return true;
+  try {
+    var url = new URL(request.url);
+    var path = url.pathname || '';
+    if (path === '/' || path.endsWith('/') || path.endsWith('/index.html')) {
+      return true;
+    }
+  } catch (e) {
+    return false;
+  }
+  return false;
+}
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (shouldBypassRequest(request)) {
     return;
   }
 
-  var isNavigation = request.mode === 'navigate';
+  // Network-First with Cache Fallback for navigation / index.html so mobile PWA users
+  // receive new releases immediately when online while staying 100% usable offline.
+  if (isNavigationRequest(request)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(function (cache) {
+        return fetch(request).then(function (networkResponse) {
+          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+            cache.put(request, networkResponse.clone());
+            cache.put('./index.html', networkResponse.clone());
+          }
+          return networkResponse;
+        }).catch(function () {
+          return cache.match(request).then(function (cached) {
+            return cached || cache.match('./index.html') || cache.match('./');
+          });
+        });
+      })
+    );
+    return;
+  }
 
+  // Cache-First with background revalidation for static icons and manifest
   event.respondWith(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.match(request).then(function (cachedResponse) {
@@ -87,9 +121,6 @@ self.addEventListener('fetch', function (event) {
           }
           return networkResponse;
         }).catch(function () {
-          if (isNavigation) {
-            return cache.match('./index.html');
-          }
           return cachedResponse;
         });
 

@@ -3651,6 +3651,67 @@ html[data-theme="dark"] .sync-status-badge {
   background-color: var(--content);
 }
 
+/* =========================================================
+   Topbar 1-Tap Google Drive Refresh Button & Spin Animation
+   ========================================================= */
+
+@keyframes spin-360 {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.topbar-sync-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--primary, #0f766e);
+  flex-shrink: 0;
+}
+
+.topbar-sync-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.topbar-sync-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary, #0f766e) 42%, var(--border, #e5e7eb));
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 8%, var(--card, #ffffff));
+}
+
+.topbar-sync-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.is-spinning svg,
+svg.is-spinning {
+  animation: spin-360 0.85s linear infinite;
+}
+
+html[data-theme="dark"] .topbar-sync-btn {
+  background-color: var(--secondary);
+  border-color: var(--card-border);
+  color: var(--primary);
+}
+
+html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--secondary));
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--card-border));
+}
+
+@media (max-width: 640px) {
+  .topbar-sync-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+
 
 
   </style>
@@ -4868,10 +4929,12 @@ html[data-theme="dark"] .sync-status-badge {
       webAppUrl: '',
       secretToken: '',
       autoSync: false,
+      autoPullOnOpen: true,
       lastSyncAt: null,
       lastSyncStatus: 'idle',
       lastSyncMessage: '',
-      remoteYears: {}
+      remoteYears: {},
+      lastRemoteUpdatedAtByYear: {}
     };
   }
 
@@ -4880,11 +4943,20 @@ html[data-theme="dark"] .sync-status-badge {
     cfg.webAppUrl = cfg.webAppUrl != null ? String(cfg.webAppUrl) : '';
     cfg.secretToken = cfg.secretToken != null ? String(cfg.secretToken) : '';
     cfg.autoSync = Boolean(cfg.autoSync);
+    var rawAutoPull = (raw && typeof raw === 'object') ? raw.autoPullOnOpen : undefined;
+    cfg.autoPullOnOpen = rawAutoPull === undefined ? true : Boolean(rawAutoPull);
     cfg.lastSyncAt = cfg.lastSyncAt || null;
     cfg.lastSyncStatus = cfg.lastSyncStatus || 'idle';
     cfg.lastSyncMessage = cfg.lastSyncMessage != null ? String(cfg.lastSyncMessage) : '';
     cfg.remoteYears = (cfg.remoteYears && typeof cfg.remoteYears === 'object' && !Array.isArray(cfg.remoteYears))
       ? cfg.remoteYears
+      : {};
+    cfg.lastRemoteUpdatedAtByYear = (
+      cfg.lastRemoteUpdatedAtByYear &&
+      typeof cfg.lastRemoteUpdatedAtByYear === 'object' &&
+      !Array.isArray(cfg.lastRemoteUpdatedAtByYear)
+    )
+      ? cfg.lastRemoteUpdatedAtByYear
       : {};
     return cfg;
   }
@@ -7503,14 +7575,17 @@ html[data-theme="dark"] .sync-status-badge {
           year: yr,
           state: null,
           fileMeta: null,
+          updatedAt: null,
           error: (res && res.error) || ('Failed to load ' + yr + ' from Google Drive.')
         };
       }
+      var fm = res.fileMeta || null;
       return {
         ok: true,
         year: res.year != null ? Number(res.year) : yr,
         state: res.state || null,
-        fileMeta: res.fileMeta || null,
+        fileMeta: fm,
+        updatedAt: (fm && fm.updatedAt) || res.updatedAt || null,
         error: null
       };
     });
@@ -7532,11 +7607,12 @@ html[data-theme="dark"] .sync-status-badge {
           error: (res && res.error) || ('Failed to sync ' + yr + ' to Google Drive.')
         };
       }
+      var fm = res.fileMeta || null;
       return {
         ok: true,
         year: res.year != null ? Number(res.year) : yr,
-        fileMeta: res.fileMeta || null,
-        updatedAt: res.updatedAt || (res.fileMeta && res.fileMeta.updatedAt) || new Date().toISOString(),
+        fileMeta: fm,
+        updatedAt: (fm && fm.updatedAt) || res.updatedAt || new Date().toISOString(),
         stats: res.stats || null,
         error: null
       };
@@ -7587,15 +7663,18 @@ html[data-theme="dark"] .sync-status-badge {
           created: false,
           alreadyExists: false,
           fileMeta: null,
+          updatedAt: null,
           error: (res && res.error) || ('Failed to create ' + yr + ' spreadsheet in Google Drive.')
         };
       }
+      var fm = res.fileMeta || null;
       return {
         ok: true,
         year: res.year != null ? Number(res.year) : yr,
         created: Boolean(res.created),
         alreadyExists: Boolean(res.alreadyExists),
-        fileMeta: res.fileMeta || null,
+        fileMeta: fm,
+        updatedAt: (fm && fm.updatedAt) || res.updatedAt || new Date().toISOString(),
         error: null
       };
     });
@@ -7664,6 +7743,29 @@ html[data-theme="dark"] .sync-status-badge {
     return requestPost(cfg, op.action, Object.assign({ year: yr }, payload));
   }
 
+  function parseTimestampMs(ts) {
+    if (ts == null || ts === '') return NaN;
+    if (typeof ts === 'number') return isFinite(ts) ? ts : NaN;
+    if (ts instanceof Date) {
+      var dt = ts.getTime();
+      return isFinite(dt) ? dt : NaN;
+    }
+    if (typeof ts === 'string' && ts.trim()) {
+      var parsed = Date.parse(ts.trim());
+      return isFinite(parsed) ? parsed : NaN;
+    }
+    return NaN;
+  }
+
+  function isRemoteNewer(remoteUpdatedAt, knownUpdatedAt, toleranceMs) {
+    var tol = toleranceMs == null ? 2000 : Number(toleranceMs);
+    if (!isFinite(tol)) tol = 2000;
+    var remoteMs = parseTimestampMs(remoteUpdatedAt);
+    var knownMs = parseTimestampMs(knownUpdatedAt);
+    if (!isFinite(remoteMs) || !isFinite(knownMs)) return false;
+    return remoteMs > knownMs + tol;
+  }
+
   function flushQueue(store) {
     if (!store || typeof store !== 'object') {
       return Promise.resolve({ ok: false, processed: 0, remaining: 0, error: 'Invalid store.' });
@@ -7676,10 +7778,12 @@ html[data-theme="dark"] .sync-status-badge {
         webAppUrl: '',
         secretToken: '',
         autoSync: false,
+        autoPullOnOpen: true,
         lastSyncAt: null,
         lastSyncStatus: 'idle',
         lastSyncMessage: '',
-        remoteYears: {}
+        remoteYears: {},
+        lastRemoteUpdatedAtByYear: {}
       };
     }
 
@@ -7753,6 +7857,13 @@ html[data-theme="dark"] .sync-status-badge {
             }
             store.syncConfig.remoteYears[String(currentOp.year)] = res.fileMeta;
           }
+          var opUpdatedAt = (res.fileMeta && res.fileMeta.updatedAt) || res.updatedAt || null;
+          if (opUpdatedAt && currentOp.year != null) {
+            if (!store.syncConfig.lastRemoteUpdatedAtByYear || typeof store.syncConfig.lastRemoteUpdatedAtByYear !== 'object') {
+              store.syncConfig.lastRemoteUpdatedAtByYear = {};
+            }
+            store.syncConfig.lastRemoteUpdatedAtByYear[String(currentOp.year)] = opUpdatedAt;
+          }
           return runNext();
         }
 
@@ -7772,6 +7883,112 @@ html[data-theme="dark"] .sync-status-badge {
     return runNext();
   }
 
+  function autoPullIfNewer(store, year) {
+    if (
+      !store ||
+      !store.syncConfig ||
+      !isConfigured(store.syncConfig) ||
+      !store.syncConfig.autoPullOnOpen ||
+      !isOnline()
+    ) {
+      return Promise.resolve({ ok: true, pulled: false, reason: 'skipped' });
+    }
+
+    var targetYr = Number(year != null ? year : (store.activeYear || 2026));
+    var hadPending = Array.isArray(store.pendingQueue) && store.pendingQueue.length > 0;
+    var flushPromise = hadPending
+      ? flushQueue(store)
+      : Promise.resolve({ ok: true, processed: 0, remaining: 0, error: null });
+
+    return flushPromise.then(function (flushRes) {
+      var remaining = Array.isArray(store.pendingQueue) ? store.pendingQueue.length : 0;
+      if (hadPending && (!flushRes || !flushRes.ok || remaining > 0)) {
+        return {
+          ok: false,
+          pulled: false,
+          reason: 'pending_queue_not_flushed',
+          error: (flushRes && flushRes.error) || 'Pending offline edits could not be flushed.'
+        };
+      }
+
+      return listRemoteYears(store.syncConfig).then(function (listRes) {
+        if (!listRes || !listRes.ok) {
+          return {
+            ok: false,
+            pulled: false,
+            reason: 'list_failed',
+            error: (listRes && listRes.error) || 'Failed to list remote budget years.'
+          };
+        }
+
+        if (!store.syncConfig.remoteYears || typeof store.syncConfig.remoteYears !== 'object') {
+          store.syncConfig.remoteYears = {};
+        }
+
+        var remoteEntry = null;
+        var remoteList = Array.isArray(listRes.years) ? listRes.years : [];
+        for (var i = 0; i < remoteList.length; i++) {
+          var rf = remoteList[i];
+          if (!rf || rf.year == null) continue;
+          var rfYr = Number(rf.year);
+          var meta = {
+            fileId: rf.fileId || '',
+            fileName: rf.fileName || ('ANNUAL-BUDGET-DOLLAR-' + rfYr),
+            url: rf.url || '',
+            updatedAt: rf.updatedAt || null
+          };
+          store.syncConfig.remoteYears[String(rfYr)] = meta;
+          if (rfYr === targetYr) {
+            remoteEntry = meta;
+          }
+        }
+
+        if (!remoteEntry) {
+          return { ok: true, pulled: false, reason: 'no_remote_file' };
+        }
+
+        var knownTs = (
+          store.syncConfig.lastRemoteUpdatedAtByYear &&
+          store.syncConfig.lastRemoteUpdatedAtByYear[String(targetYr)]
+        ) || store.syncConfig.lastSyncAt;
+
+        if (!knownTs) {
+          return { ok: true, pulled: false, reason: 'no_baseline_sync', fileMeta: remoteEntry };
+        }
+
+        if (!isRemoteNewer(remoteEntry.updatedAt, knownTs)) {
+          return { ok: true, pulled: false, reason: 'up_to_date', fileMeta: remoteEntry };
+        }
+
+        return pullYear(store.syncConfig, targetYr).then(function (pullRes) {
+          if (pullRes && pullRes.ok && pullRes.state) {
+            var resolvedMeta = pullRes.fileMeta || remoteEntry;
+            var pulledUpdatedAt = (resolvedMeta && resolvedMeta.updatedAt) || pullRes.updatedAt || remoteEntry.updatedAt || null;
+            if (pulledUpdatedAt) {
+              if (!store.syncConfig.lastRemoteUpdatedAtByYear || typeof store.syncConfig.lastRemoteUpdatedAtByYear !== 'object') {
+                store.syncConfig.lastRemoteUpdatedAtByYear = {};
+              }
+              store.syncConfig.lastRemoteUpdatedAtByYear[String(targetYr)] = pulledUpdatedAt;
+            }
+            return {
+              ok: true,
+              pulled: true,
+              state: pullRes.state,
+              fileMeta: resolvedMeta,
+              updatedAt: pulledUpdatedAt || remoteEntry.updatedAt
+            };
+          }
+          return {
+            ok: false,
+            pulled: false,
+            reason: 'pull_failed',
+            error: (pullRes && pullRes.error) || ('Failed to pull ' + targetYr + ' from Google Drive.')
+          };
+        });
+      });
+    });
+  }
+
   var api = {
     isConfigured: isConfigured,
     testConnection: testConnection,
@@ -7782,6 +7999,8 @@ html[data-theme="dark"] .sync-status-badge {
     createRemoteYear: createRemoteYear,
     enqueueOp: enqueueOp,
     flushQueue: flushQueue,
+    isRemoteNewer: isRemoteNewer,
+    autoPullIfNewer: autoPullIfNewer,
     isOnline: isOnline
   };
 
@@ -11096,6 +11315,11 @@ html[data-theme="dark"] .sync-status-badge {
         + '<span><strong>' + esc(tr('Auto-Sync changes to Drive', 'Sincronizar cambios automáticamente con Drive')) + '</strong><div class="field-hint">' + esc(tr('Automatically push edits to your Google Sheet when online, or queue changes while offline', 'Envía cambios automáticamente a tu hoja de Google cuando tengas conexión, o los guarda en cola si estás sin internet')) + '</div></span>'
         + '</label>'
 
+        + '<label class="toggle-row">'
+        + '<input type="checkbox" class="toggle-input" id="sync-auto-pull-toggle" ' + (syncCfg.autoPullOnOpen !== false ? 'checked' : '') + ' />'
+        + '<span><strong>' + esc(tr('Auto-Pull from Drive on Open', 'Actualizar desde Drive al Abrir')) + '</strong><div class="field-hint">' + esc(tr('Automatically fetch newer edits made directly in Google Sheets when you open the app (pushes offline phone edits first)', 'Trae automáticamente los cambios hechos directo en Google Sheets al abrir la app (primero sube tus cambios sin conexión)')) + '</div></span>'
+        + '</label>'
+
         + '<div class="row-wrap">'
         + '<button type="button" class="btn btn-soft btn-sm" id="btn-sync-save" ' + (isBusy ? 'disabled' : '') + '>' + esc(tr('Save Settings', 'Guardar Ajustes')) + '</button>'
         + '<button type="button" class="btn btn-sm" id="btn-sync-test" ' + (isBusy ? 'disabled' : '') + '>' + esc(pwaStatus.syncBusyAction === 'test' ? tr('Testing…', 'Probando…') : tr('Test Connection', 'Probar Conexión')) + '</button>'
@@ -11501,13 +11725,15 @@ html[data-theme="dark"] .sync-status-badge {
       var urlEl = root.querySelector('#sync-webapp-url');
       var tokEl = root.querySelector('#sync-secret-token');
       var autoEl = root.querySelector('#sync-auto-toggle');
-      if (!urlEl && !tokEl && !autoEl) return;
+      var autoPullEl = root.querySelector('#sync-auto-pull-toggle');
+      if (!urlEl && !tokEl && !autoEl && !autoPullEl) return;
       if (typeof callbacks.commitStore === 'function') {
         callbacks.commitStore(function (st) {
           if (!st.syncConfig) st.syncConfig = {};
           if (urlEl) st.syncConfig.webAppUrl = String(urlEl.value || '').trim();
           if (tokEl) st.syncConfig.secretToken = String(tokEl.value || '').trim();
           if (autoEl) st.syncConfig.autoSync = Boolean(autoEl.checked);
+          if (autoPullEl) st.syncConfig.autoPullOnOpen = Boolean(autoPullEl.checked);
         }, toastMsg || null);
       }
     }
@@ -11526,6 +11752,15 @@ html[data-theme="dark"] .sync-status-badge {
         persistSyncInputs(syncAutoToggle.checked
           ? tr('Auto-sync to Google Drive enabled', 'Sincronización automática con Google Drive activada')
           : tr('Auto-sync disabled', 'Sincronización automática desactivada'));
+      });
+    }
+
+    var syncAutoPullToggle = root.querySelector('#sync-auto-pull-toggle');
+    if (syncAutoPullToggle) {
+      syncAutoPullToggle.addEventListener('change', function () {
+        persistSyncInputs(syncAutoPullToggle.checked
+          ? tr('Auto-pull from Drive on open enabled', 'Actualización desde Drive al abrir activada')
+          : tr('Auto-pull from Drive on open disabled', 'Actualización desde Drive al abrir desactivada'));
       });
     }
 
@@ -14618,6 +14853,7 @@ html[data-theme="dark"] .sync-status-badge {
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
       sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
       moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
     };
     const path = icons[name] || '';
     const isFilled = name === 'dashboard' || name === 'calendar-month';
@@ -14688,10 +14924,12 @@ html[data-theme="dark"] .sync-status-badge {
         webAppUrl: '',
         secretToken: '',
         autoSync: false,
+        autoPullOnOpen: true,
         lastSyncAt: null,
         lastSyncStatus: 'idle',
         lastSyncMessage: '',
         remoteYears: {},
+        lastRemoteUpdatedAtByYear: {},
       },
       pendingQueue: [],
     };
@@ -14721,14 +14959,28 @@ html[data-theme="dark"] .sync-status-badge {
               webAppUrl: '',
               secretToken: '',
               autoSync: false,
+              autoPullOnOpen: true,
               lastSyncAt: null,
               lastSyncStatus: 'idle',
               lastSyncMessage: '',
               remoteYears: {},
+              lastRemoteUpdatedAtByYear: {},
             };
+      }
+      if (s.syncConfig.autoPullOnOpen === undefined) {
+        s.syncConfig.autoPullOnOpen = true;
+      } else {
+        s.syncConfig.autoPullOnOpen = Boolean(s.syncConfig.autoPullOnOpen);
       }
       if (!s.syncConfig.remoteYears || typeof s.syncConfig.remoteYears !== 'object') {
         s.syncConfig.remoteYears = {};
+      }
+      if (
+        !s.syncConfig.lastRemoteUpdatedAtByYear ||
+        typeof s.syncConfig.lastRemoteUpdatedAtByYear !== 'object' ||
+        Array.isArray(s.syncConfig.lastRemoteUpdatedAtByYear)
+      ) {
+        s.syncConfig.lastRemoteUpdatedAtByYear = {};
       }
       if (!Array.isArray(s.pendingQueue)) {
         s.pendingQueue = [];
@@ -14841,6 +15093,19 @@ html[data-theme="dark"] .sync-status-badge {
 
     let toastSeq = 0;
     let autoSyncTimer = null;
+    let lastAutoPullCheckAt = 0;
+
+    function recordRemoteUpdatedAt(yr, ts) {
+      if (!ts || yr == null) return;
+      if (
+        !store.syncConfig.lastRemoteUpdatedAtByYear ||
+        typeof store.syncConfig.lastRemoteUpdatedAtByYear !== 'object' ||
+        Array.isArray(store.syncConfig.lastRemoteUpdatedAtByYear)
+      ) {
+        store.syncConfig.lastRemoteUpdatedAtByYear = {};
+      }
+      store.syncConfig.lastRemoteUpdatedAtByYear[String(Number(yr))] = String(ts);
+    }
 
     function showToast(message, type) {
       if (!message) return;
@@ -15385,16 +15650,18 @@ html[data-theme="dark"] .sync-status-badge {
           }
           const res = await Sync.pushYear(store.syncConfig, targetYear, targetState);
           if (res && res.ok) {
-            const nowIso = res.updatedAt || new Date().toISOString();
+            const nowIso = new Date().toISOString();
+            const remoteTs = (res.fileMeta && res.fileMeta.updatedAt) || res.updatedAt || nowIso;
             store.syncConfig.lastSyncAt = nowIso;
             store.syncConfig.lastSyncStatus = 'ok';
             store.syncConfig.lastSyncMessage = tr('Synced {year} to Google Drive', '{year} sincronizado con Google Drive', { year: targetYear });
+            recordRemoteUpdatedAt(targetYear, remoteTs);
             if (res.fileMeta) {
               store.syncConfig.remoteYears[String(targetYear)] = {
                 fileId: res.fileMeta.fileId || '',
                 fileName: res.fileMeta.fileName || `ANNUAL-BUDGET-DOLLAR-${targetYear}`,
                 url: res.fileMeta.url || '',
-                updatedAt: nowIso,
+                updatedAt: remoteTs,
               };
             }
             // Clear any redundant queued syncYear ops for this year
@@ -15450,15 +15717,17 @@ html[data-theme="dark"] .sync-status-badge {
             }
             state = resolveActiveState();
             const nowIso = new Date().toISOString();
+            const remoteTs = (res.fileMeta && res.fileMeta.updatedAt) || res.updatedAt || nowIso;
             store.syncConfig.lastSyncAt = nowIso;
             store.syncConfig.lastSyncStatus = 'ok';
             store.syncConfig.lastSyncMessage = tr('Pulled {year} from Google Drive', '{year} descargado de Google Drive', { year: targetYear });
+            recordRemoteUpdatedAt(targetYear, remoteTs);
             if (res.fileMeta) {
               store.syncConfig.remoteYears[String(targetYear)] = {
                 fileId: res.fileMeta.fileId || '',
                 fileName: res.fileMeta.fileName || `ANNUAL-BUDGET-DOLLAR-${targetYear}`,
                 url: res.fileMeta.url || '',
-                updatedAt: res.fileMeta.updatedAt || nowIso,
+                updatedAt: remoteTs,
               };
             }
             persistStore();
@@ -15504,18 +15773,20 @@ html[data-theme="dark"] .sync-status-badge {
           const res = await Sync.createRemoteYear(store.syncConfig, targetYear, yearState);
           if (res && res.ok) {
             const nowIso = new Date().toISOString();
+            const remoteTs = (res.fileMeta && res.fileMeta.updatedAt) || res.updatedAt || nowIso;
             store.syncConfig.lastSyncAt = nowIso;
             store.syncConfig.lastSyncStatus = 'ok';
             const fileName = (res.fileMeta && res.fileMeta.fileName) || `ANNUAL-BUDGET-DOLLAR-${targetYear}`;
             store.syncConfig.lastSyncMessage = res.alreadyExists
               ? tr('Linked existing {file} in Google Drive', 'Vinculado {file} existente en Google Drive', { file: fileName })
               : tr('Created {file} in Google Drive', 'Creado {file} en Google Drive', { file: fileName });
+            recordRemoteUpdatedAt(targetYear, remoteTs);
             if (res.fileMeta) {
               store.syncConfig.remoteYears[String(targetYear)] = {
                 fileId: res.fileMeta.fileId || '',
                 fileName,
                 url: res.fileMeta.url || '',
-                updatedAt: res.fileMeta.updatedAt || nowIso,
+                updatedAt: remoteTs,
               };
             }
             persistStore();
@@ -15530,6 +15801,169 @@ html[data-theme="dark"] .sync-status-badge {
           return res;
         } catch (err) {
           const msg = (err && err.message) || tr('Network error creating spreadsheet', 'Error de red al crear la hoja de cálculo');
+          store.syncConfig.lastSyncStatus = 'error';
+          store.syncConfig.lastSyncMessage = msg;
+          persistStore();
+          showToast(msg, 'error');
+          return { ok: false, error: msg };
+        } finally {
+          pwaState.isSyncing = false;
+          pwaState.syncBusyAction = null;
+          renderPreservingViewport();
+        }
+      },
+
+      async checkAndAutoPull(forceSilent = true) {
+        const Sync = window.BudgetSync;
+        if (!Sync || typeof Sync.autoPullIfNewer !== 'function') {
+          return { ok: true, pulled: false, reason: 'unavailable' };
+        }
+        if (!isDriveConfigured() || !store.syncConfig.autoPullOnOpen || !pwaState.isOnline) {
+          return { ok: true, pulled: false, reason: 'skipped' };
+        }
+        const now = Date.now();
+        if (now - lastAutoPullCheckAt < 30000) {
+          return { ok: true, pulled: false, reason: 'throttled' };
+        }
+        if (pwaState.isSyncing || pwaState.syncBusyAction) {
+          return { ok: true, pulled: false, reason: 'busy' };
+        }
+
+        lastAutoPullCheckAt = now;
+        const targetYear = Number(store.activeYear) || ((state.settings && state.settings.year) || 2026);
+        pwaState.isSyncing = true;
+        pwaState.syncBusyAction = 'auto-pull';
+        renderPreservingViewport();
+        try {
+          const res = await Sync.autoPullIfNewer(store, targetYear);
+          if (res && res.ok && res.pulled && res.state) {
+            store.years[String(targetYear)] = res.state;
+            state = resolveActiveState();
+            const nowIso = new Date().toISOString();
+            const remoteTs = (res.fileMeta && res.fileMeta.updatedAt) || res.updatedAt || nowIso;
+            store.syncConfig.lastSyncAt = nowIso;
+            store.syncConfig.lastSyncStatus = 'ok';
+            store.syncConfig.lastSyncMessage = tr(
+              'Updated {year} from Google Drive',
+              '{year} actualizado desde Google Drive',
+              { year: targetYear }
+            );
+            recordRemoteUpdatedAt(targetYear, remoteTs);
+            if (res.fileMeta) {
+              store.syncConfig.remoteYears[String(targetYear)] = {
+                fileId: res.fileMeta.fileId || '',
+                fileName: res.fileMeta.fileName || `ANNUAL-BUDGET-DOLLAR-${targetYear}`,
+                url: res.fileMeta.url || '',
+                updatedAt: remoteTs,
+              };
+            }
+            persistStore();
+            showToast(
+              tr('Updated {year} from Google Drive', '{year} actualizado desde Google Drive', { year: targetYear }),
+              'success'
+            );
+          } else {
+            persistStore();
+            if (!forceSilent && res && !res.ok && res.error) {
+              showToast(res.error, 'warning');
+            }
+          }
+          return res;
+        } catch (err) {
+          const msg = (err && err.message) || tr('Auto-pull check failed', 'Error al verificar cambios en Drive');
+          if (!forceSilent) {
+            showToast(msg, 'warning');
+          }
+          return { ok: false, pulled: false, error: msg };
+        } finally {
+          pwaState.isSyncing = false;
+          pwaState.syncBusyAction = null;
+          renderPreservingViewport();
+        }
+      },
+
+      async refreshFromDrive() {
+        const Sync = window.BudgetSync;
+        const targetYear = Number(store.activeYear) || ((state.settings && state.settings.year) || 2026);
+        if (!Sync || !isDriveConfigured()) {
+          showToast(
+            tr(
+              'Configure Apps Script URL in Settings → Google Drive Sync & Years',
+              'Configura la URL de Apps Script en Configuración → Sincronización Drive y Años'
+            ),
+            'warning'
+          );
+          return { ok: false, error: 'Not configured' };
+        }
+        if (!pwaState.isOnline) {
+          showToast(
+            tr('Cannot refresh from Google Drive while offline', 'No se puede actualizar desde Google Drive sin conexión'),
+            'warning'
+          );
+          return { ok: false, offline: true, error: 'Offline' };
+        }
+        if (pwaState.isSyncing || pwaState.syncBusyAction) {
+          return { ok: false, busy: true };
+        }
+
+        pwaState.isSyncing = true;
+        pwaState.syncBusyAction = 'refresh';
+        renderPreservingViewport();
+        try {
+          if ((store.pendingQueue || []).length > 0 && typeof Sync.flushQueue === 'function') {
+            const flushRes = await Sync.flushQueue(store);
+            persistStore();
+            if (!flushRes || !flushRes.ok || (store.pendingQueue || []).length > 0) {
+              const flushErr =
+                (flushRes && flushRes.error) ||
+                tr('Could not push pending offline edits first', 'No se pudieron subir primero los cambios pendientes sin conexión');
+              showToast(flushErr, 'error');
+              return { ok: false, error: flushErr };
+            }
+          }
+
+          const res = await Sync.pullYear(store.syncConfig, targetYear);
+          if (res && res.ok && res.state) {
+            store.years[String(targetYear)] = res.state;
+            state = resolveActiveState();
+            const nowIso = new Date().toISOString();
+            const remoteTs = (res.fileMeta && res.fileMeta.updatedAt) || res.updatedAt || nowIso;
+            store.syncConfig.lastSyncAt = nowIso;
+            store.syncConfig.lastSyncStatus = 'ok';
+            store.syncConfig.lastSyncMessage = tr(
+              'Synced latest {year} from Google Drive',
+              '{year} actualizado desde Google Drive',
+              { year: targetYear }
+            );
+            recordRemoteUpdatedAt(targetYear, remoteTs);
+            if (res.fileMeta) {
+              store.syncConfig.remoteYears[String(targetYear)] = {
+                fileId: res.fileMeta.fileId || '',
+                fileName: res.fileMeta.fileName || `ANNUAL-BUDGET-DOLLAR-${targetYear}`,
+                url: res.fileMeta.url || '',
+                updatedAt: remoteTs,
+              };
+            }
+            lastAutoPullCheckAt = Date.now();
+            persistStore();
+            showToast(
+              tr('Synced latest {year} from Google Drive', '{year} actualizado desde Google Drive', { year: targetYear }),
+              'success'
+            );
+          } else {
+            const msg =
+              (res && res.error) ||
+              tr('Could not refresh {year} from Google Drive', 'No se pudo actualizar {year} desde Google Drive', { year: targetYear });
+            store.syncConfig.lastSyncStatus = 'error';
+            store.syncConfig.lastSyncMessage = msg;
+            persistStore();
+            showToast(msg, 'error');
+          }
+          return res;
+        } catch (err) {
+          const msg =
+            (err && err.message) ||
+            tr('Network error refreshing from Google Drive', 'Error de red al actualizar desde Google Drive');
           store.syncConfig.lastSyncStatus = 'error';
           store.syncConfig.lastSyncMessage = msg;
           persistStore();
@@ -15814,6 +16248,12 @@ html[data-theme="dark"] .sync-status-badge {
       const themeTitle = darkActive
         ? tr('Switch to Light Mode', 'Cambiar a Modo Claro')
         : tr('Switch to Dark Mode', 'Cambiar a Modo Oscuro');
+      const driveConfigured = isDriveConfigured();
+      const isSyncBusy = Boolean(pwaState.syncBusyAction);
+      const refreshDriveLabel = tr(
+        'Pull latest from Google Drive',
+        'Traer últimos cambios de Google Drive'
+      );
 
       return `
         <header class="app-topbar">
@@ -15847,6 +16287,24 @@ html[data-theme="dark"] .sync-status-badge {
               </button>
               ${renderLangPillHtml('')}
             </div>
+
+            ${
+              driveConfigured
+                ? `
+                  <button
+                    type="button"
+                    id="topbar-drive-refresh-btn"
+                    class="icon-btn topbar-sync-btn ${isSyncBusy ? 'is-spinning' : ''}"
+                    data-action="refresh-drive"
+                    aria-label="${escHtml(refreshDriveLabel)}"
+                    title="${escHtml(refreshDriveLabel)}"
+                    ${isSyncBusy ? 'disabled' : ''}
+                  >
+                    ${getIconSvg('refresh')}
+                  </button>
+                `
+                : ''
+            }
 
             ${renderYearSwitcherHtml(year, availableYears, false)}
 
@@ -16308,6 +16766,13 @@ html[data-theme="dark"] .sync-status-badge {
         });
       });
 
+      const refreshDriveBtn = appEl.querySelector('[data-action="refresh-drive"]');
+      if (refreshDriveBtn) {
+        refreshDriveBtn.addEventListener('click', () => {
+          callbacks.refreshFromDrive();
+        });
+      }
+
       const addBtn = appEl.querySelector('[data-action="open-quick-entry"]');
       if (addBtn) {
         addBtn.addEventListener('click', () => callbacks.openQuickEntry());
@@ -16458,12 +16923,19 @@ html[data-theme="dark"] .sync-status-badge {
       renderPreservingViewport();
     });
 
-    // Online / offline listeners + automatic queue flush
+    // Online / offline listeners + automatic queue flush + auto-pull check
     window.addEventListener('online', () => {
       pwaState.isOnline = true;
       renderPreservingViewport();
-      if (isDriveConfigured() && (store.pendingQueue || []).length > 0) {
-        flushPendingSyncQueue(false);
+      if (!isDriveConfigured()) return;
+      if ((store.pendingQueue || []).length > 0) {
+        flushPendingSyncQueue(false).then((flushRes) => {
+          if (flushRes && flushRes.ok && store.syncConfig.autoPullOnOpen) {
+            callbacks.checkAndAutoPull(true);
+          }
+        });
+      } else if (store.syncConfig.autoPullOnOpen) {
+        callbacks.checkAndAutoPull(true);
       }
     });
 
@@ -16471,6 +16943,18 @@ html[data-theme="dark"] .sync-status-badge {
       pwaState.isOnline = false;
       renderPreservingViewport();
       showToast(tr('Offline mode active — edits are saved locally', 'Modo sin conexión activo — los cambios se guardan localmente'), 'warning');
+    });
+
+    // Auto-pull newer Google Sheets edits when returning to the app
+    document.addEventListener('visibilitychange', () => {
+      if (
+        document.visibilityState === 'visible' &&
+        pwaState.isOnline &&
+        isDriveConfigured() &&
+        store.syncConfig.autoPullOnOpen
+      ) {
+        callbacks.checkAndAutoPull(true);
+      }
     });
 
     // Global keyboard shortcuts: 'N' to open Quick Entry, 'Escape' to close overlays
@@ -16526,6 +17010,12 @@ html[data-theme="dark"] .sync-status-badge {
 
     render();
     registerServiceWorkerSafely();
+
+    if (pwaState.isOnline && isDriveConfigured() && store.syncConfig.autoPullOnOpen) {
+      window.setTimeout(() => {
+        callbacks.checkAndAutoPull(true);
+      }, 400);
+    }
 
     if (initialHash && initialHash.action === 'add') {
       window.setTimeout(() => callbacks.openQuickEntry(), 50);

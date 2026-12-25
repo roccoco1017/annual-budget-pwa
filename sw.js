@@ -1,7 +1,7 @@
 /* Annual Budget PWA Service Worker — Network-First Navigation + Cache-First Static Assets */
 'use strict';
 
-var CACHE_NAME = 'annual-budget-pwa-v4';
+var CACHE_NAME = 'annual-budget-pwa-v5';
 var PRECACHE_URLS = [
   './',
   './index.html',

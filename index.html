@@ -6373,6 +6373,7 @@ html[data-theme="dark"] .dash-tx-search {
     var rawTransfers = mo.transfers || [];
     for (var tr = 0; tr < rawTransfers.length; tr++) {
       var transfer = rawTransfers[tr];
+      if (!transfer) continue;
       var trAmt = toNum(transfer.amount, 0);
       if (transfer.fromAccountId) {
         accountWithdrawals[transfer.fromAccountId] = (accountWithdrawals[transfer.fromAccountId] || 0) + trAmt;
@@ -7867,16 +7868,24 @@ html[data-theme="dark"] .dash-tx-search {
   }
 
   function addTransfer(state, monthIdx, transfer) {
+    if (!transfer || typeof transfer !== 'object') return null;
     var idx = clamp(Math.floor(toNum(monthIdx, 0)), 0, 11);
     var mo = state.months[idx];
     if (!mo) return null;
+    if (!Array.isArray(mo.transfers)) mo.transfers = [];
+    var fromId = transfer.fromAccountId != null ? String(transfer.fromAccountId).trim() : '';
+    var toId = transfer.toAccountId != null ? String(transfer.toAccountId).trim() : '';
+    var amt = round2(toNum(transfer.amount, 0));
+    if (!fromId && !toId) return null;
+    if (fromId && toId && fromId === toId) return null;
+    if (!(amt > 0)) return null;
     var year = toNum(state.settings && state.settings.year, 2026);
     var record = {
       id: transfer.id || uid('tr'),
       date: transfer.date || (year + '-' + pad2(idx + 1) + '-01'),
-      fromAccountId: transfer.fromAccountId || '',
-      toAccountId: transfer.toAccountId || '',
-      amount: round2(Math.max(0, toNum(transfer.amount, 0))),
+      fromAccountId: fromId,
+      toAccountId: toId,
+      amount: amt,
       note: transfer.note != null ? String(transfer.note) : ''
     };
     mo.transfers.push(record);
@@ -9720,16 +9729,49 @@ html[data-theme="dark"] .dash-tx-search {
     if (!isFinite(amt) || amt < 0) amt = 0;
 
     if (drawerState.mode === 'transfer') {
-      var fromAcc = computedMonth.accounts.find(function (a) { return a.id === drawerState.fromAccountId; });
-      var toAcc = computedMonth.accounts.find(function (a) { return a.id === drawerState.toAccountId; });
-      if (!fromAcc || !toAcc) return '';
+      var fromAcc = drawerState.fromAccountId
+        ? computedMonth.accounts.find(function (a) { return a.id === drawerState.fromAccountId; })
+        : null;
+      var toAcc = drawerState.toAccountId
+        ? computedMonth.accounts.find(function (a) { return a.id === drawerState.toAccountId; })
+        : null;
+
+      if (!fromAcc && !toAcc) {
+        return '<div class="qe-impact-card">'
+          + '<div style="font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary,#0f766e);">' + esc(tr('Live Transfer Impact', 'Impacto de la Transferencia')) + '</div>'
+          + '<div class="text-muted" style="font-size:12.5px;">' + esc(tr('Select a From (withdraw) account, a To (deposit) account, or both to preview balance updates.', 'Elige una cuenta de origen (retiro), destino (depósito), o ambas para ver el impacto en los saldos.')) + '</div>'
+          + '</div>';
+      }
+
+      if (fromAcc && !toAcc) {
+        var onlyFromAfter = fromAcc.endBal - amt;
+        return '<div class="qe-impact-card">'
+          + '<div style="font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary,#0f766e);">' + esc(tr('Live Withdrawal Impact', 'Impacto del Retiro')) + '</div>'
+          + '<div class="qe-impact-row"><span class="text-muted">' + esc(tr('Withdraw from {name}', 'Retiro de {name}', { name: fromAcc.name })) + '</span>'
+          + '<span class="tnum"><strong>' + esc(Engine.formatCurrency(fromAcc.endBal, cur)) + '</strong> &rarr; <strong class="' + (onlyFromAfter < 0 ? 'text-negative' : '') + '">' + esc(Engine.formatCurrency(onlyFromAfter, cur)) + '</strong></span></div>'
+          + '<div class="qe-impact-row"><span class="text-muted">' + esc(tr('Destination', 'Destino')) + '</span>'
+          + '<span class="text-muted">' + esc(tr('External / Unspecified', 'Externa / Sin especificar')) + '</span></div>'
+          + '</div>';
+      }
+
+      if (!fromAcc && toAcc) {
+        var onlyToAfter = toAcc.endBal + amt;
+        return '<div class="qe-impact-card">'
+          + '<div style="font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary,#0f766e);">' + esc(tr('Live Deposit Impact', 'Impacto del Depósito')) + '</div>'
+          + '<div class="qe-impact-row"><span class="text-muted">' + esc(tr('Deposit to {name}', 'Depósito en {name}', { name: toAcc.name })) + '</span>'
+          + '<span class="tnum"><strong>' + esc(Engine.formatCurrency(toAcc.endBal, cur)) + '</strong> &rarr; <strong class="text-positive">' + esc(Engine.formatCurrency(onlyToAfter, cur)) + '</strong></span></div>'
+          + '<div class="qe-impact-row"><span class="text-muted">' + esc(tr('Source', 'Origen')) + '</span>'
+          + '<span class="text-muted">' + esc(tr('External / Unspecified', 'Externa / Sin especificar')) + '</span></div>'
+          + '</div>';
+      }
+
       var fromAfter = fromAcc.endBal - amt;
       var toAfter = toAcc.endBal + amt;
       return '<div class="qe-impact-card">'
         + '<div style="font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary,#0f766e);">' + esc(tr('Live Transfer Impact', 'Impacto de la Transferencia')) + '</div>'
-        + '<div class="qe-impact-row"><span class="text-muted">' + esc(fromAcc.name) + '</span>'
+        + '<div class="qe-impact-row"><span class="text-muted">' + esc(tr('Withdraw from {name}', 'Retiro de {name}', { name: fromAcc.name })) + '</span>'
         + '<span class="tnum"><strong>' + esc(Engine.formatCurrency(fromAcc.endBal, cur)) + '</strong> &rarr; <strong class="' + (fromAfter < 0 ? 'text-negative' : '') + '">' + esc(Engine.formatCurrency(fromAfter, cur)) + '</strong></span></div>'
-        + '<div class="qe-impact-row"><span class="text-muted">' + esc(toAcc.name) + '</span>'
+        + '<div class="qe-impact-row"><span class="text-muted">' + esc(tr('Deposit to {name}', 'Depósito en {name}', { name: toAcc.name })) + '</span>'
         + '<span class="tnum"><strong>' + esc(Engine.formatCurrency(toAcc.endBal, cur)) + '</strong> &rarr; <strong class="text-positive">' + esc(Engine.formatCurrency(toAfter, cur)) + '</strong></span></div>'
         + '</div>';
     }
@@ -9819,10 +9861,18 @@ html[data-theme="dark"] .dash-tx-search {
             ? tr('Add Savings Contribution', 'Agregar Ahorro')
             : tr('Log Expense or Bill', 'Registrar Gasto o Factura');
 
+    var hasFromAcc = Boolean(drawerState.fromAccountId);
+    var hasToAcc = Boolean(drawerState.toAccountId);
+    var transferSaveLabel = (hasFromAcc && !hasToAcc)
+      ? tr('Save Withdrawal', 'Guardar Retiro')
+      : (!hasFromAcc && hasToAcc)
+        ? tr('Save Deposit', 'Guardar Depósito')
+        : tr('Save Transfer', 'Guardar Transferencia');
+
     var saveLabel = isEdit
       ? tr('Update Transaction', 'Actualizar Movimiento')
       : drawerState.mode === 'transfer'
-        ? tr('Record Transfer', 'Registrar Transferencia')
+        ? transferSaveLabel
         : drawerState.mode === 'income'
           ? tr('Save Income', 'Guardar Ingreso')
           : drawerState.mode === 'savings'
@@ -9964,6 +10014,10 @@ html[data-theme="dark"] .dash-tx-search {
       accountsHtml = '<div class="stack-md">'
         + '<div class="stack-sm"><label class="field-label">' + esc(tr('From Account (Withdraw)', 'Cuenta de Origen (Retiro)')) + '</label>'
         + '<div class="qe-account-grid">'
+        + '<button type="button" class="qe-account-card ' + (!drawerState.fromAccountId ? 'is-selected' : '') + '" data-qe-from-acc="">'
+        + '<span style="font-size:13px;font-weight:600;">' + esc(tr('None / External', 'Ninguna / Externa')) + '</span>'
+        + '<span class="text-muted" style="font-size:12px;">' + esc(tr('Deposit only', 'Solo depósito')) + '</span>'
+        + '</button>'
         + computedMonth.accounts.map(function (acc) {
             var sel = acc.id === drawerState.fromAccountId;
             return '<button type="button" class="qe-account-card ' + (sel ? 'is-selected' : '') + '" data-qe-from-acc="' + esc(acc.id) + '">'
@@ -9974,9 +10028,13 @@ html[data-theme="dark"] .dash-tx-search {
         + '</div></div>'
         + '<div class="stack-sm"><label class="field-label">' + esc(tr('To Account (Deposit)', 'Cuenta de Destino (Depósito)')) + '</label>'
         + '<div class="qe-account-grid">'
+        + '<button type="button" class="qe-account-card ' + (!drawerState.toAccountId ? 'is-selected' : '') + '" data-qe-to-acc="">'
+        + '<span style="font-size:13px;font-weight:600;">' + esc(tr('None / External', 'Ninguna / Externa')) + '</span>'
+        + '<span class="text-muted" style="font-size:12px;">' + esc(tr('Withdrawal only', 'Solo retiro')) + '</span>'
+        + '</button>'
         + computedMonth.accounts.map(function (acc) {
             var sel = acc.id === drawerState.toAccountId;
-            var disabled = acc.id === drawerState.fromAccountId;
+            var disabled = Boolean(drawerState.fromAccountId) && acc.id === drawerState.fromAccountId;
             return '<button type="button" class="qe-account-card ' + (sel ? 'is-selected' : '') + '" ' + (disabled ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : '') + ' data-qe-to-acc="' + esc(acc.id) + '">'
               + '<span style="font-size:13px;font-weight:600;">' + esc(acc.name) + '</span>'
               + '<span class="tnum text-muted" style="font-size:12px;">' + balPrefix + esc(Engine.formatCurrency(acc.endBal, cur)) + '</span>'
@@ -10030,6 +10088,10 @@ html[data-theme="dark"] .dash-tx-search {
                 return '<button type="button" class="segmented-btn ' + (drawerState.mode === m.id ? 'is-active' : '') + '" style="flex:1;" data-qe-mode="' + m.id + '">' + esc(m.label) + '</button>';
               }).join('')
             + '</div>'
+          : '')
+
+      + (drawerState.mode === 'transfer'
+          ? '<p class="text-muted" style="margin:0;font-size:12.5px;line-height:1.4;">' + esc(tr('Select From (withdrawal), To (deposit), or both for a transfer between accounts.', 'Elige Origen (retiro), Destino (depósito), o ambos para transferir entre cuentas.')) + '</p>'
           : '')
 
       // Prominent Amount Input
@@ -10149,10 +10211,8 @@ html[data-theme="dark"] .dash-tx-search {
           drawerState.selectedBudgetName = expItems[0] ? expItems[0].name : '';
           drawerState.selectedBucket = expItems[0] ? expItems[0].bucket : 'expenses';
         } else if (nextMode === 'transfer') {
-          var accs = state.accounts || [];
-          if (!drawerState.fromAccountId && accs[0]) drawerState.fromAccountId = accs[0].id;
-          if ((!drawerState.toAccountId || drawerState.toAccountId === drawerState.fromAccountId) && accs[1]) {
-            drawerState.toAccountId = accs[1].id;
+          if (drawerState.fromAccountId && drawerState.toAccountId && drawerState.fromAccountId === drawerState.toAccountId) {
+            drawerState.toAccountId = '';
           }
         }
         renderDrawer();
@@ -10312,18 +10372,24 @@ html[data-theme="dark"] .dash-tx-search {
 
     mount.querySelectorAll('[data-qe-from-acc]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        drawerState.fromAccountId = btn.getAttribute('data-qe-from-acc');
-        if (drawerState.toAccountId === drawerState.fromAccountId) {
-          var other = (state.accounts || []).find(function (a) { return a.id !== drawerState.fromAccountId; });
-          drawerState.toAccountId = other ? other.id : '';
+        var picked = btn.getAttribute('data-qe-from-acc') || '';
+        drawerState.fromAccountId = (picked && picked === drawerState.fromAccountId) ? '' : picked;
+        if (drawerState.fromAccountId && drawerState.toAccountId === drawerState.fromAccountId) {
+          drawerState.toAccountId = '';
         }
+        drawerState.errorMsg = '';
         renderDrawer();
       });
     });
 
     mount.querySelectorAll('[data-qe-to-acc]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        drawerState.toAccountId = btn.getAttribute('data-qe-to-acc');
+        var picked = btn.getAttribute('data-qe-to-acc') || '';
+        drawerState.toAccountId = (picked && picked === drawerState.toAccountId) ? '' : picked;
+        if (drawerState.toAccountId && drawerState.fromAccountId === drawerState.toAccountId) {
+          drawerState.fromAccountId = '';
+        }
+        drawerState.errorMsg = '';
         renderDrawer();
       });
     });
@@ -10371,22 +10437,33 @@ html[data-theme="dark"] .dash-tx-search {
         if (!cb || typeof cb.commit !== 'function') return;
 
         if (drawerState.mode === 'transfer') {
-          if (!drawerState.fromAccountId || !drawerState.toAccountId || drawerState.fromAccountId === drawerState.toAccountId) {
-            drawerState.errorMsg = tr('Please choose two different accounts for the transfer.', 'Elige dos cuentas diferentes para la transferencia.');
+          var fromId = drawerState.fromAccountId || '';
+          var toId = drawerState.toAccountId || '';
+          if (!fromId && !toId) {
+            drawerState.errorMsg = tr('Select at least a From (withdraw) or To (deposit) account.', 'Elige al menos una cuenta de origen (retiro) o destino (depósito).');
             renderDrawer();
             return;
           }
+          if (fromId && toId && fromId === toId) {
+            drawerState.errorMsg = tr('From and To accounts must be different.', 'Las cuentas de origen y destino deben ser diferentes.');
+            renderDrawer();
+            return;
+          }
+          var fmtTrAmt = Engine.formatCurrency(amt, (state.settings && state.settings.currency) || '$');
+          var toastMsg = (fromId && !toId)
+            ? tr('Withdrawal of {amt} recorded', 'Retiro de {amt} registrado', { amt: fmtTrAmt })
+            : (!fromId && toId)
+              ? tr('Deposit of {amt} recorded', 'Depósito de {amt} registrado', { amt: fmtTrAmt })
+              : tr('Transfer of {amt} recorded', 'Transferencia de {amt} registrada', { amt: fmtTrAmt });
           cb.commit(function (st) {
             Engine.addTransfer(st, drawerState.monthIdx, {
               date: drawerState.date,
-              fromAccountId: drawerState.fromAccountId,
-              toAccountId: drawerState.toAccountId,
+              fromAccountId: fromId,
+              toAccountId: toId,
               amount: amt,
               note: drawerState.note
             });
-          }, tr('Transfer of {amt} recorded', 'Transferencia de {amt} registrada', {
-            amt: Engine.formatCurrency(amt, (state.settings && state.settings.currency) || '$')
-          }));
+          }, toastMsg);
           close();
           return;
         }
@@ -10522,8 +10599,8 @@ html[data-theme="dark"] .dash-tx-search {
       ? Number(opts.amount).toFixed(2)
       : '';
     drawerState.accountId = opts.accountId || (accounts[0] ? accounts[0].id : '');
-    drawerState.fromAccountId = opts.fromAccountId || (accounts[0] ? accounts[0].id : '');
-    drawerState.toAccountId = opts.toAccountId || (accounts[1] ? accounts[1].id : (accounts[0] ? accounts[0].id : ''));
+    drawerState.fromAccountId = opts.fromAccountId || '';
+    drawerState.toAccountId = opts.toAccountId || '';
     drawerState.date = opts.date || getDefaultDate(year, mIdx);
     drawerState.note = opts.note || '';
 
@@ -11906,10 +11983,13 @@ html[data-theme="dark"] .dash-tx-search {
         + '<tbody>'
         + (transfers.length
             ? transfers.map(function (tItem) {
+                var externalHtml = '<span class="text-muted">' + esc(tr('— (External)', '— (Externa)')) + '</span>';
+                var fromCell = tItem.fromAccountId ? esc(accMap2[tItem.fromAccountId] || tItem.fromAccountId) : externalHtml;
+                var toCell = tItem.toAccountId ? esc(accMap2[tItem.toAccountId] || tItem.toAccountId) : externalHtml;
                 return '<tr>'
                   + '<td>' + esc(tItem.date) + '</td>'
-                  + '<td style="font-weight:600;">' + esc(accMap2[tItem.fromAccountId] || tItem.fromAccountId) + '</td>'
-                  + '<td style="font-weight:600;">' + esc(accMap2[tItem.toAccountId] || tItem.toAccountId) + '</td>'
+                  + '<td style="font-weight:600;">' + fromCell + '</td>'
+                  + '<td style="font-weight:600;">' + toCell + '</td>'
                   + '<td class="text-muted">' + esc(tItem.note || '—') + '</td>'
                   + '<td class="num" style="font-weight:700;">' + esc(Engine.formatCurrency(tItem.amount, cur)) + '</td>'
                   + '<td style="text-align:right;"><button type="button" class="btn btn-ghost btn-xs text-negative" data-transfer-del="' + esc(tItem.id) + '">' + esc(tr('Delete', 'Eliminar')) + '</button></td>'

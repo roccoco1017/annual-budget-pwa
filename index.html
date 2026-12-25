@@ -3711,6 +3711,824 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
   }
 }
 
+/* =========================================================
+   Improvement #1: Mobile Bottom Tab Bar, Slim Header & Tools Sheet
+   ========================================================= */
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+.mobile-fab-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.mobile-bottom-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground, #6b7280);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 4px 4px;
+  min-height: 44px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  transition: color 0.14s ease, background-color 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-bottom-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.mobile-bottom-label {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-bottom-btn:hover {
+  color: var(--foreground, #111827);
+}
+
+.mobile-bottom-btn.is-active {
+  color: var(--primary, #0f766e);
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 9%, transparent);
+}
+
+.mobile-fab-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 3px solid var(--card, #ffffff);
+  background-color: var(--primary, #0f766e);
+  color: var(--primary-foreground, #ffffff);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateY(-10px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary, #0f766e) 36%, rgba(15, 23, 42, 0.28));
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-fab-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+}
+
+.mobile-fab-btn:hover {
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 88%, #000000);
+}
+
+.mobile-fab-btn:active {
+  transform: translateY(-8px) scale(0.96);
+}
+
+/* Mobile Planning Tools Slide-Up Bottom Sheet */
+@keyframes mobileSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-tools-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mobile-tools-sheet {
+  width: 100%;
+  max-width: 540px;
+  background-color: var(--card, #ffffff);
+  color: var(--foreground, #111827);
+  border-top: 1px solid var(--card-border, var(--border, #e5e7eb));
+  border-radius: 20px 20px 0 0;
+  padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.22);
+  animation: mobileSheetUp 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mobile-tools-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--muted-foreground, #6b7280) 42%, transparent);
+  margin: 0 auto 10px;
+}
+
+.mobile-tools-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mobile-tools-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--foreground, #111827);
+}
+
+.mobile-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mobile-tool-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e5e7eb);
+  background-color: color-mix(in srgb, var(--foreground, #111827) 2%, var(--card, #ffffff));
+  color: var(--foreground, #111827);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.mobile-tool-tile:hover {
+  border-color: color-mix(in srgb, var(--primary, #0f766e) 45%, var(--border, #e5e7eb));
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 6%, var(--card, #ffffff));
+}
+
+.mobile-tool-tile.is-active {
+  border-color: var(--primary, #0f766e);
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 11%, var(--card, #ffffff));
+  color: var(--primary, #0f766e);
+}
+
+.mobile-tool-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 10%, transparent);
+  color: var(--primary, #0f766e);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mobile-tool-label {
+  min-width: 0;
+  line-height: 1.25;
+}
+
+@media (max-width: 767px) {
+  .desktop-only-topbar {
+    display: none !important;
+  }
+
+  .topbar,
+  .app-topbar {
+    flex-wrap: nowrap;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  .topbar-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .topbar-title-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar-title-row {
+    flex-wrap: nowrap;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-right {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .month-switcher-pill {
+    height: 34px;
+    max-width: 148px;
+  }
+
+  .month-pill-arrow {
+    display: none;
+  }
+
+  .month-pill-select {
+    border-left: none;
+    border-right: none;
+    font-size: 12.5px;
+    padding: 0 8px;
+    max-width: 100%;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background-color: var(--card, #ffffff);
+    border-top: 1px solid var(--border, #e5e7eb);
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  }
+
+  .main-col,
+  .content-wrap,
+  .view-container {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast-container,
+  .toast-stack {
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html[data-theme="dark"] .mobile-bottom-nav {
+  background-color: var(--sidebar);
+  border-top-color: var(--card-border);
+  box-shadow: 0 -6px 24px rgba(2, 6, 23, 0.52);
+}
+
+html[data-theme="dark"] .mobile-bottom-btn {
+  color: var(--muted-foreground);
+}
+
+html[data-theme="dark"] .mobile-bottom-btn.is-active {
+  color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+html[data-theme="dark"] .mobile-fab-btn {
+  border-color: var(--sidebar);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.58);
+}
+
+html[data-theme="dark"] .mobile-fab-btn:hover {
+  background-color: color-mix(in srgb, var(--primary) 86%, #ffffff);
+}
+
+html[data-theme="dark"] .mobile-tools-sheet-backdrop {
+  background-color: rgba(2, 6, 23, 0.72);
+}
+
+html[data-theme="dark"] .mobile-tools-sheet {
+  background-color: var(--card);
+  border-top-color: var(--card-border);
+  box-shadow: 0 -18px 46px rgba(2, 6, 23, 0.68);
+}
+
+html[data-theme="dark"] .mobile-tool-tile {
+  background-color: var(--content);
+  border-color: var(--card-border);
+  color: var(--foreground);
+}
+
+html[data-theme="dark"] .mobile-tool-tile:hover {
+  background-color: color-mix(in srgb, var(--primary) 11%, var(--content));
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--card-border));
+}
+
+html[data-theme="dark"] .mobile-tool-tile.is-active {
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--content));
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+html[data-theme="dark"] .mobile-tool-icon {
+  background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+/* =========================================================
+   Improvement #2: Monthly Budget Envelope Cards + Mode Switch
+   ========================================================= */
+
+.month-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border, var(--border, #e5e7eb));
+  background-color: var(--card, #ffffff);
+}
+
+.view-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e5e7eb);
+  background-color: color-mix(in srgb, var(--foreground, #111827) 4.5%, transparent);
+}
+
+.view-mode-switch button,
+.view-mode-switch .view-mode-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground, #6b7280);
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.view-mode-switch button:hover:not(.is-active),
+.view-mode-switch .view-mode-btn:hover:not(.is-active) {
+  color: var(--foreground, #111827);
+}
+
+.view-mode-switch button.is-active,
+.view-mode-switch .view-mode-btn.is-active {
+  background-color: var(--card, #ffffff);
+  color: var(--primary, #0f766e);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.envelope-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.envelope-card {
+  background-color: var(--card, #ffffff);
+  border: 1px solid var(--card-border, var(--border, #e5e7eb));
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.envelope-card:hover {
+  border-color: color-mix(in srgb, var(--primary, #0f766e) 35%, var(--border, #e5e7eb));
+}
+
+.envelope-card.is-expanded {
+  border-color: var(--primary, #0f766e);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary, #0f766e) 32%, transparent), 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.envelope-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.envelope-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted-foreground, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+
+.envelope-meta strong {
+  color: var(--foreground, #111827);
+  font-weight: 650;
+}
+
+.envelope-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--foreground, #111827) 9%, transparent);
+  overflow: hidden;
+}
+
+.envelope-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--primary, #0f766e);
+  transition: width 0.25s ease, background-color 0.2s ease;
+}
+
+.envelope-edit-panel {
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e5e7eb);
+  background-color: color-mix(in srgb, var(--foreground, #111827) 2.5%, var(--card, #ffffff));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Status pills — WCAG AA (>= 4.5:1) in both Light & Dark themes */
+.envelope-status-ok,
+.envelope-status-warn,
+.envelope-status-over,
+.envelope-status-paid {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+}
+
+.envelope-status-ok {
+  color: #0f766e;
+  background-color: #ecfdf5;
+  border-color: #99f6e4;
+}
+
+.envelope-status-paid {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.envelope-status-warn {
+  color: #b45309;
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+
+.envelope-status-over {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+@media (max-width: 640px) {
+  .envelope-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .month-mode-bar {
+    padding: 10px 12px;
+  }
+  .view-mode-switch {
+    width: 100%;
+  }
+  .view-mode-switch button,
+  .view-mode-switch .view-mode-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+html[data-theme="dark"] .month-mode-bar {
+  background-color: var(--card);
+  border-color: var(--card-border);
+}
+
+html[data-theme="dark"] .view-mode-switch {
+  background-color: var(--content);
+  border-color: var(--card-border);
+}
+
+html[data-theme="dark"] .view-mode-switch button.is-active,
+html[data-theme="dark"] .view-mode-switch .view-mode-btn.is-active {
+  background-color: var(--secondary);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(2, 6, 23, 0.45), inset 0 0 0 1px var(--card-border);
+}
+
+html[data-theme="dark"] .envelope-card {
+  background-color: var(--content);
+  border-color: var(--card-border);
+}
+
+html[data-theme="dark"] .envelope-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--card-border));
+}
+
+html[data-theme="dark"] .envelope-card.is-expanded {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent), 0 8px 24px rgba(2, 6, 23, 0.42);
+}
+
+html[data-theme="dark"] .envelope-bar-track {
+  background-color: rgba(148, 163, 184, 0.18);
+}
+
+html[data-theme="dark"] .envelope-edit-panel {
+  background-color: var(--card);
+  border-color: var(--card-border);
+}
+
+html[data-theme="dark"] .envelope-status-ok {
+  color: #5eead4;
+  background-color: rgba(20, 184, 166, 0.16);
+  border-color: rgba(45, 212, 191, 0.34);
+}
+
+html[data-theme="dark"] .envelope-status-paid {
+  color: #86efac;
+  background-color: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.34);
+}
+
+html[data-theme="dark"] .envelope-status-warn {
+  color: #fcd34d;
+  background-color: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.36);
+}
+
+html[data-theme="dark"] .envelope-status-over {
+  color: #fca5a5;
+  background-color: rgba(248, 113, 113, 0.18);
+  border-color: rgba(248, 113, 113, 0.36);
+}
+
+/* =========================================================
+   Improvement #3: Dashboard Daily Pace & Clickable Drill-Downs
+   ========================================================= */
+
+.pace-inline-readout {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted-foreground, #6b7280);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.pace-inline-readout strong {
+  color: var(--foreground, #111827);
+  font-weight: 700;
+}
+
+.pace-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.pace-on {
+  color: #0f766e;
+  background-color: #ecfdf5;
+  border-color: #99f6e4;
+}
+
+.pace-under {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.pace-ahead {
+  color: #b45309;
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+
+.pace-progress-wrap {
+  position: relative;
+  padding-top: 22px;
+  margin-top: 4px;
+}
+
+.pace-today-pill {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--foreground, #111827);
+  color: var(--card, #ffffff);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+.pace-today-line {
+  position: absolute;
+  top: 18px;
+  bottom: -2px;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background-color: var(--foreground, #111827);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dash-clickable-row {
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  padding: 8px 10px;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dash-clickable-row:hover {
+  border-color: color-mix(in srgb, var(--primary, #0f766e) 36%, var(--border, #e5e7eb));
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 5%, transparent);
+}
+
+.dash-clickable-row.is-selected {
+  border-color: var(--primary, #0f766e);
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 10%, var(--card, #ffffff));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary, #0f766e) 30%, transparent);
+}
+
+.dash-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary, #0f766e) 40%, transparent);
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 11%, transparent);
+  color: var(--primary, #0f766e);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.dash-filter-pill:hover {
+  background-color: color-mix(in srgb, var(--primary, #0f766e) 18%, transparent);
+  border-color: var(--primary, #0f766e);
+}
+
+.dash-tx-header-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dash-tx-search {
+  flex: 1 1 180px;
+  min-width: 140px;
+  height: 34px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border, #e5e7eb);
+  background-color: var(--card, #ffffff);
+  color: var(--foreground, #111827);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dash-tx-search:focus {
+  outline: none;
+  border-color: var(--primary, #0f766e);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #0f766e) 16%, transparent);
+}
+
+html[data-theme="dark"] .pace-on {
+  color: #5eead4;
+  background-color: rgba(20, 184, 166, 0.16);
+  border-color: rgba(45, 212, 191, 0.34);
+}
+
+html[data-theme="dark"] .pace-under {
+  color: #86efac;
+  background-color: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.34);
+}
+
+html[data-theme="dark"] .pace-ahead {
+  color: #fcd34d;
+  background-color: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.36);
+}
+
+html[data-theme="dark"] .pace-today-pill {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(2, 6, 23, 0.45);
+}
+
+html[data-theme="dark"] .pace-today-line {
+  background-color: #e2e8f0;
+  opacity: 0.78;
+}
+
+html[data-theme="dark"] .dash-clickable-row:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--card-border));
+  background-color: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+
+html[data-theme="dark"] .dash-clickable-row.is-selected {
+  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--content));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+html[data-theme="dark"] .dash-filter-pill {
+  background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 44%, transparent);
+  color: #5eead4;
+}
+
+html[data-theme="dark"] .dash-filter-pill:hover {
+  background-color: color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+html[data-theme="dark"] .dash-tx-search {
+  background-color: var(--content);
+  border-color: var(--card-border);
+  color: var(--foreground);
+}
+
 
 
 
@@ -9898,9 +10716,10 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
   function renderDashboard(state, uiState) {
     var Engine = global.BudgetEngine;
     var Charts = global.BudgetCharts;
+    var ui = uiState || {};
     var cur = (state.settings && state.settings.currency) || '$';
     var year = (state.settings && state.settings.year) || 2026;
-    var mIdx = typeof uiState.activeMonthIdx === 'number' ? uiState.activeMonthIdx : 11;
+    var mIdx = typeof ui.activeMonthIdx === 'number' ? ui.activeMonthIdx : 11;
     var mName = monthName(mIdx);
     var mShort = monthShort(mIdx);
 
@@ -9910,11 +10729,69 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
     var sf = Engine.computeSinkingFunds(state);
     var bc = Engine.computeBillCalendar(state, mIdx);
 
-    var donutMode = uiState.dashDonutMode === 'planned' ? 'planned' : 'actual';
+    var donutMode = ui.dashDonutMode === 'planned' ? 'planned' : 'actual';
     var dist = donutMode === 'planned' ? cm.distribution.planned : cm.distribution.actual;
 
     var totalResources = cm.rolloverActual + cm.totalIncomeActual;
     var spendPct = totalResources > 0 ? Math.min(100, (cm.totalOutflowsActual / totalResources) * 100) : 0;
+
+    // Improvement #3A: Safe-to-Spend Daily Pace & Calendar Comparison
+    var now = new Date();
+    var nowYear = now.getFullYear();
+    var nowMonth = now.getMonth();
+    var daysInMo = cm.daysInMonth || Engine.daysInMonth(year, mIdx) || 30;
+    var isCurrentMonth = (year === nowYear && mIdx === nowMonth);
+    var isPastMonth = (year < nowYear || (year === nowYear && mIdx < nowMonth));
+
+    var paceInlineHtml = '';
+    var heroProgressHtml = '<div class="progress-track"><div class="progress-fill ' + (cm.leftToSpend < 0 ? 'is-over' : spendPct > 90 ? 'is-warn' : '') + '" style="width:' + spendPct.toFixed(1) + '%;"></div></div>';
+
+    if (isCurrentMonth) {
+      var todayDay = Math.min(daysInMo, now.getDate());
+      var daysLeft = Math.max(1, daysInMo - todayDay + 1);
+      var safePerDay = cm.leftToSpend / daysLeft;
+      var calendarPct = Math.min(100, Math.max(0, (todayDay / daysInMo) * 100));
+      var availablePool = Math.max(0, cm.rolloverActual + cm.totalIncomeActual);
+      var spentPct = availablePool > 0 ? Math.min(100, (cm.totalOutflowsActual / availablePool) * 100) : 0;
+      var paceDiff = spentPct - calendarPct;
+
+      var paceBadgeHtml = '';
+      if (availablePool > 0) {
+        if (paceDiff > 8) {
+          paceBadgeHtml = '<span class="pace-badge pace-ahead">' + esc(tr('Spending Ahead of Pace', 'Gasto Acelerado')) + '</span>';
+        } else if (paceDiff < -6) {
+          paceBadgeHtml = '<span class="pace-badge pace-under">' + esc(tr('Comfortably Under Pace', 'Ritmo Muy Saludable')) + '</span>';
+        } else {
+          paceBadgeHtml = '<span class="pace-badge pace-on">' + esc(tr('Right On Pace', 'En Buen Ritmo')) + '</span>';
+        }
+      }
+
+      var safePaceText = daysLeft === 1
+        ? tr('· {amt}/day safe pace (1 day left)', '· {amt}/día seguro (1 día rest.)', { amt: Engine.formatCurrency(safePerDay, cur) })
+        : tr('· {amt}/day safe pace ({n} days left)', '· {amt}/día seguro ({n} días rest.)', { amt: Engine.formatCurrency(safePerDay, cur), n: daysLeft });
+
+      paceInlineHtml = '<div class="pace-inline-readout">'
+        + '<span class="tnum">' + esc(safePaceText) + '</span>'
+        + paceBadgeHtml
+        + '</div>';
+
+      heroProgressHtml = '<div class="pace-progress-wrap">'
+        + '<div class="progress-track"><div class="progress-fill ' + (cm.leftToSpend < 0 ? 'is-over' : spendPct > 90 ? 'is-warn' : '') + '" style="width:' + spendPct.toFixed(1) + '%;"></div></div>'
+        + '<div class="pace-today-line" style="left:' + calendarPct.toFixed(1) + '%;" aria-hidden="true"></div>'
+        + '<div class="pace-today-pill" style="left:' + calendarPct.toFixed(1) + '%;">' + esc(tr('Today {day}', 'Hoy {day}', { day: todayDay })) + '</div>'
+        + '</div>';
+    } else if (isPastMonth) {
+      var avgSpentPerDay = daysInMo > 0 ? (cm.totalOutflowsActual / daysInMo) : 0;
+      paceInlineHtml = '<div class="pace-inline-readout">'
+        + '<span class="tnum">' + esc(tr('Month closed · Avg {amt}/day spent', 'Mes cerrado · Prom. {amt}/día gastado', { amt: Engine.formatCurrency(avgSpentPerDay, cur) })) + '</span>'
+        + '</div>';
+    } else {
+      var plannedBase = cm.totalOutflowsPlanned > 0 ? cm.totalOutflowsPlanned : Math.max(0, cm.rolloverPlanned + cm.totalIncomePlanned);
+      var plannedPerDay = daysInMo > 0 ? (plannedBase / daysInMo) : 0;
+      paceInlineHtml = '<div class="pace-inline-readout">'
+        + '<span class="tnum">' + esc(tr('{amt}/day planned pace ({n} days)', '{amt}/día planificado ({n} días)', { amt: Engine.formatCurrency(plannedPerDay, cur), n: daysInMo })) + '</span>'
+        + '</div>';
+    }
 
     // Zero-based Left to Budget status badge
     var ltbBadge;
@@ -9929,6 +10806,14 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
     var monthSavingsPct = cm.totalSavingsPlanned > 0 ? (cm.totalSavingsActual / cm.totalSavingsPlanned) : (cm.totalSavingsActual > 0 ? 1 : 0);
     var efPct = Math.max(0, Math.min(1, ef.progressPct || 0));
     var sfPct = Math.max(0, Math.min(1, sf.overallProgressPct || 0));
+
+    // Improvement #3B: Active drill-down filter & quick transaction search state
+    var dashFilter = (ui.dashFilter && typeof ui.dashFilter === 'object' && ui.dashFilter.kind && ui.dashFilter.value)
+      ? ui.dashFilter
+      : null;
+    var dashTxSearchRaw = typeof ui.dashTxSearch === 'string' ? ui.dashTxSearch : '';
+    var dashTxSearchLower = dashTxSearchRaw.trim().toLowerCase();
+    var isTxFiltered = Boolean(dashFilter || dashTxSearchLower);
 
     // Charts
     var areaChartHtml = Charts.renderAreaDual({
@@ -9958,34 +10843,100 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       emptyText: tr('Add planned amounts or transactions for {month}.', 'Agrega montos planificados o movimientos para {month}.', { month: mName })
     });
 
-    var distDonutHtml = Charts.renderDonut({
-      slices: [
-        { label: tr('Needs (50%)', 'Necesidades (50%)'), value: dist.need, color: 'var(--chart-2, #2563eb)' },
-        { label: tr('Wants (30%)', 'Deseos (30%)'), value: dist.want, color: 'var(--chart-3, #d97706)' },
-        { label: tr('Savings & Debt (20%)', 'Ahorro y Deuda (20%)'), value: dist.saveDebt, color: 'var(--chart-1, #0f766e)' }
-      ],
-      centerValue: Engine.formatCurrency(dist.need + dist.want + dist.saveDebt, cur, true),
-      centerLabel: donutMode === 'planned' ? tr('Planned', 'Planificado') : tr('Actual', 'Real'),
-      size: 186,
-      currency: cur,
-      compactLegend: true,
-      emptyText: tr('Tag bills, expenses, debts, and savings as NEED/WANT/SAVE/DEBT.', 'Clasifica facturas, gastos, deudas y ahorros por Necesidad, Deseo, Ahorro o Deuda.')
-    });
+    // Clickable 50/30/20 Distribution Donut + Clickable Summary Rows
+    var distTotal = (Number(dist.need) || 0) + (Number(dist.want) || 0) + (Number(dist.saveDebt) || 0);
+    var distSlices = [
+      {
+        allocVal: 'NEED',
+        filterLabel: tr('Needs', 'Necesidades'),
+        label: tr('Needs (50%)', 'Necesidades (50%)'),
+        value: Number(dist.need) || 0,
+        color: 'var(--chart-2, #2563eb)'
+      },
+      {
+        allocVal: 'WANT',
+        filterLabel: tr('Wants', 'Deseos'),
+        label: tr('Wants (30%)', 'Deseos (30%)'),
+        value: Number(dist.want) || 0,
+        color: 'var(--chart-3, #d97706)'
+      },
+      {
+        allocVal: 'SAVE_DEBT',
+        filterLabel: tr('Save & Debt', 'Ahorro y Deuda'),
+        label: tr('Savings & Debt (20%)', 'Ahorro y Deuda (20%)'),
+        value: Number(dist.saveDebt) || 0,
+        color: 'var(--chart-1, #0f766e)'
+      }
+    ];
 
-    var topSpendHtml = Charts.renderHorizontalBars({
-      items: (cm.topSpending || []).slice(0, 7).map(function (t) {
-        return {
-          label: t.name,
-          value: t.amount,
-          pct: t.pct,
-          sublabel: t.bucket ? bucketLabel(t.bucket) : '',
-          color: bucketColor(t.bucket)
-        };
-      }),
-      currency: cur,
-      maxItems: 7,
-      emptyText: tr('No outflows logged for {month} yet.', 'Aún no hay egresos registrados en {month}.', { month: mName })
-    });
+    var distDonutHtml;
+    if (distTotal > 0) {
+      var distSvgHtml = Charts.renderDonut({
+        slices: distSlices.map(function (s) { return { label: s.label, value: s.value, color: s.color }; }),
+        centerValue: Engine.formatCurrency(distTotal, cur, true),
+        centerLabel: donutMode === 'planned' ? tr('Planned', 'Planificado') : tr('Actual', 'Real'),
+        size: 186,
+        currency: cur,
+        showLegend: false
+      });
+
+      var distRowsHtml = distSlices.map(function (sl) {
+        var frac = distTotal > 0 ? (sl.value / distTotal) : 0;
+        var isSel = Boolean(dashFilter && dashFilter.kind === 'alloc' && dashFilter.value === sl.allocVal);
+        var tip = sl.label + ': ' + Engine.formatCurrency(sl.value, cur) + ' (' + Engine.formatPercent(frac) + ')';
+        return '<div class="donut-legend-row dash-clickable-row ' + (isSel ? 'is-selected' : '') + '"'
+          + ' role="button" tabindex="0" aria-pressed="' + (isSel ? 'true' : 'false') + '"'
+          + ' data-dash-filter-kind="alloc" data-dash-filter-val="' + sl.allocVal + '" data-dash-filter-label="' + esc(sl.filterLabel) + '"'
+          + ' data-tip="' + esc(tip) + '">'
+          + '<div class="donut-legend-name"><span class="chart-swatch" style="background:' + sl.color + ';"></span><span>' + esc(sl.label) + '</span></div>'
+          + '<div class="tnum" style="white-space:nowrap;font-weight:600;">'
+          + esc(Engine.formatCurrency(sl.value, cur, true))
+          + ' <span class="text-muted" style="font-weight:500;">(' + esc(Engine.formatPercent(frac)) + ')</span></div>'
+          + '</div>';
+      }).join('');
+
+      distDonutHtml = '<div class="donut-wrap">'
+        + distSvgHtml
+        + '<div class="donut-legend-col">'
+        + distRowsHtml
+        + '<div class="text-muted" style="font-size:11.5px;margin-top:4px;padding:0 6px;">' + esc(tr('(Click to filter)', '(Clic para filtrar)')) + '</div>'
+        + '</div>'
+        + '</div>';
+    } else {
+      distDonutHtml = '<div class="chart-empty">' + esc(tr('Tag bills, expenses, debts, and savings as NEED/WANT/SAVE/DEBT.', 'Clasifica facturas, gastos, deudas y ahorros por Necesidad, Deseo, Ahorro o Deuda.')) + '</div>';
+    }
+
+    // Clickable Top Spending Categories Horizontal Bar Rows
+    var topItems = (cm.topSpending || []).filter(function (t) { return (Number(t.amount) || 0) > 0; }).slice(0, 7);
+    var topSpendHtml;
+    if (topItems.length) {
+      var maxTopVal = topItems.reduce(function (m, t) { return Math.max(m, Number(t.amount) || 0); }, 0) || 1;
+      topSpendHtml = '<div class="hbar-list">'
+        + topItems.map(function (t) {
+            var val = Number(t.amount) || 0;
+            var widthPct = Math.max(3, Math.min(100, (val / maxTopVal) * 100));
+            var isSel = Boolean(
+              dashFilter &&
+              dashFilter.kind === 'category' &&
+              Engine.normalizeName(dashFilter.value) === Engine.normalizeName(t.name)
+            );
+            var subLbl = t.bucket ? bucketLabel(t.bucket) : '';
+            var tip = t.name + ': ' + Engine.formatCurrency(val, cur) + ' (' + Engine.formatPercent(t.pct) + ')' + (subLbl ? '\n' + subLbl : '');
+            return '<div class="hbar-item dash-clickable-row ' + (isSel ? 'is-selected' : '') + '"'
+              + ' role="button" tabindex="0" aria-pressed="' + (isSel ? 'true' : 'false') + '"'
+              + ' data-dash-filter-kind="category" data-dash-filter-val="' + esc(t.name) + '" data-dash-filter-label="' + esc(t.name) + '"'
+              + ' data-tip="' + esc(tip) + '">'
+              + '<div class="hbar-top">'
+              + '<span class="hbar-label">' + esc(t.name) + (subLbl ? ' <span class="text-muted" style="font-weight:400;font-size:12px;">· ' + esc(subLbl) + '</span>' : '') + '</span>'
+              + '<span class="hbar-val">' + esc(Engine.formatCurrency(val, cur)) + ' <span class="text-muted" style="font-weight:500;font-size:12px;">' + esc(Engine.formatPercent(t.pct)) + '</span></span>'
+              + '</div>'
+              + '<div class="hbar-track"><div class="hbar-fill" style="width:' + widthPct.toFixed(1) + '%;background:' + bucketColor(t.bucket) + ';"></div></div>'
+              + '</div>';
+          }).join('')
+        + '</div>';
+    } else {
+      topSpendHtml = '<div class="chart-empty">' + esc(tr('No outflows logged for {month} yet.', 'Aún no hay egresos registrados en {month}.', { month: mName })) + '</div>';
+    }
 
     // Upcoming Bills & Subscriptions for active month
     var dueOutflows = (bc.allEvents || [])
@@ -9996,12 +10947,106 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       })
       .slice(0, 8);
 
-    // Recent transactions (newest first)
+    // Build lookup map of outflow item types for alloc-based transaction filtering
+    var itemTypeByBucketAndName = {};
+    var itemTypeByNameOnly = {};
+    (Engine.OUTFLOW_BUCKETS || ['bills', 'subscriptions', 'expenses', 'debts', 'savings']).forEach(function (bk) {
+      var bObj = cm.buckets && cm.buckets[bk];
+      var list = (bObj && bObj.items) || [];
+      list.forEach(function (it) {
+        var norm = Engine.normalizeName(it.name);
+        if (!norm) return;
+        var tp = String(it.type || (bk === 'savings' ? 'SAVE' : bk === 'debts' ? 'DEBT' : 'NEED')).toUpperCase();
+        itemTypeByBucketAndName[bk + '::' + norm] = tp;
+        if (!itemTypeByNameOnly[norm]) itemTypeByNameOnly[norm] = tp;
+      });
+    });
+
+    function resolveTxAllocType(tx) {
+      if (!tx || tx.bucket === 'income') return null;
+      var norm = Engine.normalizeName(tx.budgetName);
+      var found = itemTypeByBucketAndName[tx.bucket + '::' + norm] || itemTypeByNameOnly[norm];
+      if (found) return found;
+      if (tx.bucket === 'savings') return 'SAVE';
+      if (tx.bucket === 'debts') return 'DEBT';
+      return 'NEED';
+    }
+
+    // Recent / Matching transactions (newest first)
     var accMap = {};
     (state.accounts || []).forEach(function (a) { accMap[a.id] = a.name; });
-    var recentTx = (cm.transactions || []).slice().sort(function (a, b) {
+    var sortedTx = (cm.transactions || []).slice().sort(function (a, b) {
       return String(b.date || '').localeCompare(String(a.date || ''));
-    }).slice(0, 8);
+    });
+
+    var matchedTx = sortedTx.filter(function (tx) {
+      if (dashFilter) {
+        if (dashFilter.kind === 'category') {
+          if (Engine.normalizeName(tx.budgetName) !== Engine.normalizeName(dashFilter.value)) return false;
+        } else if (dashFilter.kind === 'alloc') {
+          var txType = resolveTxAllocType(tx);
+          if (!txType) return false;
+          if (dashFilter.value === 'SAVE_DEBT') {
+            if (txType !== 'SAVE' && txType !== 'DEBT') return false;
+          } else if (txType !== dashFilter.value) {
+            return false;
+          }
+        }
+      }
+      if (dashTxSearchLower) {
+        var hay = (
+          (tx.note || '') + ' ' +
+          (tx.budgetName || '') + ' ' +
+          (tx.bucket || '') + ' ' +
+          (bucketLabel(tx.bucket) || '') + ' ' +
+          (bucketSingular(tx.bucket) || '') + ' ' +
+          (accMap[tx.accountId] || '') + ' ' +
+          (tx.date || '')
+        ).toLowerCase();
+        if (hay.indexOf(dashTxSearchLower) === -1) return false;
+      }
+      return true;
+    });
+
+    var displayTx = isTxFiltered ? matchedTx.slice(0, 50) : matchedTx.slice(0, 8);
+    var matchedIn = 0;
+    var matchedOut = 0;
+    matchedTx.forEach(function (tx) {
+      var a = Number(tx.amount) || 0;
+      if (tx.bucket === 'income') matchedIn += a;
+      else matchedOut += a;
+    });
+
+    var filterPillLabel = '';
+    if (dashFilter) {
+      if (dashFilter.kind === 'alloc') {
+        if (dashFilter.value === 'NEED') filterPillLabel = tr('Needs', 'Necesidades');
+        else if (dashFilter.value === 'WANT') filterPillLabel = tr('Wants', 'Deseos');
+        else if (dashFilter.value === 'SAVE_DEBT') filterPillLabel = tr('Save & Debt', 'Ahorro y Deuda');
+        else filterPillLabel = dashFilter.label || dashFilter.value;
+      } else {
+        filterPillLabel = dashFilter.label || dashFilter.value;
+      }
+    }
+
+    var filterSummaryHtml = '';
+    if (isTxFiltered) {
+      var summaryAmtHtml;
+      if (matchedIn > 0 && matchedOut > 0) {
+        summaryAmtHtml = '<span>' + esc(tr('Inflows:', 'Ingresos:')) + ' <strong class="tnum text-positive">+' + esc(Engine.formatCurrency(matchedIn, cur)) + '</strong></span>'
+          + '<span>' + esc(tr('Outflows:', 'Egresos:')) + ' <strong class="tnum">&minus;' + esc(Engine.formatCurrency(matchedOut, cur)) + '</strong></span>';
+      } else {
+        var singleSum = matchedIn > 0 ? matchedIn : matchedOut;
+        summaryAmtHtml = '<span>' + esc(tr('Total:', 'Total:')) + ' <strong class="tnum">' + esc(Engine.formatCurrency(singleSum, cur)) + '</strong></span>';
+      }
+      var capNote = matchedTx.length > 50
+        ? ' <span class="text-muted">(' + esc(tr('showing 50', 'mostrando 50')) + ')</span>'
+        : '';
+      filterSummaryHtml = '<div class="formula-strip" style="margin-bottom:10px;padding:7px 11px;font-size:12px;">'
+        + '<span>' + tr('<strong>{count}</strong> matching', '<strong>{count}</strong> resultados', { count: matchedTx.length }) + capNote + '</span>'
+        + summaryAmtHtml
+        + '</div>';
+    }
 
     var incDiff = cm.totalIncomeActual - cm.totalIncomePlanned;
     var outDiff = cm.totalOutflowsPlanned - cm.totalOutflowsActual;
@@ -10020,6 +11065,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       + ltbBadge
       + '</div>'
       + '<div class="hero-amount ' + (cm.leftToSpend < 0 ? 'is-negative' : 'is-positive') + '">' + esc(Engine.formatCurrency(cm.leftToSpend, cur)) + '</div>'
+      + paceInlineHtml
       + '<div style="font-size:13px;color:var(--muted-foreground,#6b7280);">' + esc(tr('Uncommitted cash left to spend after bills, expenses, debt, subscriptions & savings', 'Efectivo libre disponible tras facturas, gastos, deudas, suscripciones y ahorros')) + '</div>'
       + '</div>'
 
@@ -10029,7 +11075,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       + '<span>+ ' + esc(tr('Income', 'Ingresos')) + ' <strong class="tnum">' + esc(Engine.formatCurrency(cm.totalIncomeActual, cur)) + '</strong></span>'
       + '<span>&minus; ' + esc(tr('Outflows', 'Egresos')) + ' <strong class="tnum">' + esc(Engine.formatCurrency(cm.totalOutflowsActual, cur)) + '</strong></span>'
       + '</div>'
-      + '<div class="progress-track"><div class="progress-fill ' + (cm.leftToSpend < 0 ? 'is-over' : spendPct > 90 ? 'is-warn' : '') + '" style="width:' + spendPct.toFixed(1) + '%;"></div></div>'
+      + heroProgressHtml
       + '</div>'
 
       + '<div class="hero-actions">'
@@ -10135,7 +11181,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       + '</div>'
 
       + '<div class="card">'
-      + '<div class="card-header"><div><h3 class="card-title">' + esc(tr('50/30/20 Distribution', 'Distribución 50/30/20')) + '</h3><p class="card-subtitle">' + esc(tr('{month} Needs, Wants & Savings/Debt mix', 'Mezcla de Necesidades, Deseos y Ahorro/Deuda en {month}', { month: mName })) + '</p></div>'
+      + '<div class="card-header"><div><h3 class="card-title">' + esc(tr('50/30/20 Distribution', 'Distribución 50/30/20')) + '</h3><p class="card-subtitle">' + esc(tr('{month} Needs, Wants & Savings/Debt mix · (Click to filter)', 'Mezcla de Necesidades, Deseos y Ahorro/Deuda en {month} · (Clic para filtrar)', { month: mName })) + '</p></div>'
       + '<div class="segmented">'
       + '<button type="button" class="segmented-btn ' + (donutMode === 'actual' ? 'is-active' : '') + '" data-dash-donut="actual">' + esc(tr('Actual', 'Real')) + '</button>'
       + '<button type="button" class="segmented-btn ' + (donutMode === 'planned' ? 'is-active' : '') + '" data-dash-donut="planned">' + esc(tr('Planned', 'Planificado')) + '</button>'
@@ -10144,12 +11190,12 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       + '</div>'
 
       + '<div class="card">'
-      + '<div class="card-header"><div><h3 class="card-title">' + esc(tr('Top Spending Categories', 'Principales Categorías de Gasto')) + '</h3><p class="card-subtitle">' + esc(tr('Where your money went in {month}', 'En qué se fue tu dinero en {month}', { month: mName })) + '</p></div></div>'
+      + '<div class="card-header"><div><h3 class="card-title">' + esc(tr('Top Spending Categories', 'Principales Categorías de Gasto')) + '</h3><p class="card-subtitle">' + esc(tr('Where your money went in {month} · (Click to filter)', 'En qué se fue tu dinero en {month} · (Clic para filtrar)', { month: mName })) + '</p></div></div>'
       + topSpendHtml
       + '</div>'
       + '</div>'
 
-      // BOTTOM SPLIT: Upcoming Bills + Recent Transactions
+      // BOTTOM SPLIT: Upcoming Bills + Recent / Matching Transactions
       + '<div class="grid-2">'
       + '<div class="card">'
       + '<div class="card-header"><div><h3 class="card-title">' + esc(tr('Bills & Subscriptions Due ({month})', 'Facturas y Suscripciones por Pagar ({month})', { month: mShort })) + '</h3><p class="card-subtitle">' + esc(tr('One-click Pay logs the remaining planned amount', 'Un clic en Pagar registra el monto planificado restante')) + '</p></div>'
@@ -10177,11 +11223,25 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       + '</div>'
 
       + '<div class="card">'
-      + '<div class="card-header"><div><h3 class="card-title">' + esc(tr('Recent Transactions ({month})', 'Movimientos Recientes ({month})', { month: mShort })) + '</h3><p class="card-subtitle">' + esc(tr('Click any transaction to edit or delete', 'Haz clic en cualquier movimiento para editarlo o eliminarlo')) + '</p></div>'
+      + '<div class="card-header"><div><h3 class="card-title">' + esc(isTxFiltered
+          ? tr('Matching Transactions ({month})', 'Movimientos Filtrados ({month})', { month: mShort })
+          : tr('Recent Transactions ({month})', 'Movimientos Recientes ({month})', { month: mShort })) + '</h3><p class="card-subtitle">' + esc(tr('Click any transaction to edit or delete', 'Haz clic en cualquier movimiento para editarlo o eliminarlo')) + '</p></div>'
       + '<button type="button" class="btn btn-ghost btn-xs" data-dash-nav-tx="1">' + esc(tr('Full Ledger', 'Ver Registro Completo')) + ' &rarr;</button></div>'
-      + (recentTx.length
+      + '<div class="dash-tx-header-tools">'
+      + (dashFilter
+          ? '<button type="button" id="dash-clear-filter" class="dash-filter-pill" title="' + esc(tr('Clear filter', 'Quitar filtro')) + '">'
+            + esc(tr('Filter: {label} ✕', 'Filtro: {label} ✕', { label: filterPillLabel }))
+            + '</button>'
+          : '')
+      + '<input type="search" id="dash-tx-search" class="input input-sm dash-tx-search" data-focus-key="dash-tx-search"'
+      + ' placeholder="' + esc(tr('Search merchant, category…', 'Buscar comercio, categoría…')) + '"'
+      + ' value="' + esc(dashTxSearchRaw) + '"'
+      + ' aria-label="' + esc(tr('Search transactions', 'Buscar movimientos')) + '" />'
+      + '</div>'
+      + filterSummaryHtml
+      + (displayTx.length
           ? '<div class="feed-list">'
-            + recentTx.map(function (tx) {
+            + displayTx.map(function (tx) {
                 var isInc = tx.bucket === 'income';
                 return '<div class="feed-row is-clickable" data-dash-edit-tx="' + esc(tx.id) + '">'
                   + '<div class="feed-left">'
@@ -10194,49 +11254,111 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
                   + '</div></div>';
               }).join('')
             + '</div>'
-          : '<div class="empty-state">' + tr('No transactions recorded in {month} yet. Press <strong>N</strong> or click <strong>+ Log Expense</strong> to add one.', 'Aún no hay movimientos registrados en {month}. Presiona <strong>N</strong> o haz clic en <strong>+ Registrar Gasto</strong> para agregar uno.', { month: esc(mName) }) + '</div>')
+          : (isTxFiltered
+              ? '<div class="empty-state">' + esc(tr('No transactions match the active filter or search.', 'Ningún movimiento coincide con el filtro o búsqueda actual.')) + '</div>'
+              : '<div class="empty-state">' + tr('No transactions recorded in {month} yet. Press <strong>N</strong> or click <strong>+ Log Expense</strong> to add one.', 'Aún no hay movimientos registrados en {month}. Presiona <strong>N</strong> o haz clic en <strong>+ Registrar Gasto</strong> para agregar uno.', { month: esc(mName) }) + '</div>'))
       + '</div>'
       + '</div>'
       + '</div>';
   }
 
   function bindDashboard(root, state, uiState, callbacks) {
+    var Engine = global.BudgetEngine;
+    var ui = uiState || {};
+    var cb = callbacks || {};
+
+    function applyDashFilter(nextFilter) {
+      if (typeof cb.setDashFilter === 'function') {
+        cb.setDashFilter(nextFilter);
+      } else if (typeof cb.setUiState === 'function') {
+        cb.setUiState({ dashFilter: nextFilter });
+      }
+    }
+
+    function applyDashTxSearch(val) {
+      if (typeof cb.setDashTxSearch === 'function') {
+        cb.setDashTxSearch(val);
+      } else if (typeof cb.setUiState === 'function') {
+        cb.setUiState({ dashTxSearch: val });
+      }
+    }
+
     root.querySelectorAll('[data-dash-month]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        callbacks.setActiveMonth(parseInt(btn.getAttribute('data-dash-month'), 10));
+        cb.setActiveMonth(parseInt(btn.getAttribute('data-dash-month'), 10));
       });
     });
 
     root.querySelectorAll('[data-dash-qe]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        callbacks.openQuickEntry({ mode: btn.getAttribute('data-dash-qe'), monthIdx: uiState.activeMonthIdx });
+        cb.openQuickEntry({ mode: btn.getAttribute('data-dash-qe'), monthIdx: ui.activeMonthIdx });
       });
     });
 
     root.querySelectorAll('[data-dash-nav]').forEach(function (el) {
       el.addEventListener('click', function () {
-        callbacks.navigate(el.getAttribute('data-dash-nav'));
+        cb.navigate(el.getAttribute('data-dash-nav'));
       });
     });
 
     var txNavBtn = root.querySelector('[data-dash-nav-tx]');
     if (txNavBtn) {
       txNavBtn.addEventListener('click', function () {
-        callbacks.navigate('month', { monthIdx: uiState.activeMonthIdx, monthSubTab: 'transactions' });
+        cb.navigate('month', { monthIdx: ui.activeMonthIdx, monthSubTab: 'transactions' });
       });
     }
 
     root.querySelectorAll('[data-dash-donut]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        callbacks.setUiState({ dashDonutMode: btn.getAttribute('data-dash-donut') });
+        cb.setUiState({ dashDonutMode: btn.getAttribute('data-dash-donut') });
       });
     });
 
+    // Clickable chart rows (50/30/20 allocation & Top Spending categories)
+    root.querySelectorAll('[data-dash-filter-kind]').forEach(function (row) {
+      function handleSelect() {
+        var kind = row.getAttribute('data-dash-filter-kind');
+        var val = row.getAttribute('data-dash-filter-val');
+        var lbl = row.getAttribute('data-dash-filter-label') || val;
+        var curFilter = ui.dashFilter;
+        var isSame = false;
+        if (curFilter && curFilter.kind === kind) {
+          if (kind === 'category' && Engine && typeof Engine.normalizeName === 'function') {
+            isSame = Engine.normalizeName(curFilter.value) === Engine.normalizeName(val);
+          } else {
+            isSame = curFilter.value === val;
+          }
+        }
+        applyDashFilter(isSame ? null : { kind: kind, value: val, label: lbl });
+      }
+      row.addEventListener('click', handleSelect);
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSelect();
+        }
+      });
+    });
+
+    var clearFilterBtn = root.querySelector('#dash-clear-filter');
+    if (clearFilterBtn) {
+      clearFilterBtn.addEventListener('click', function () {
+        applyDashFilter(null);
+      });
+    }
+
+    var dashTxSearchEl = root.querySelector('#dash-tx-search');
+    if (dashTxSearchEl) {
+      dashTxSearchEl.addEventListener('input', function () {
+        applyDashTxSearch(dashTxSearchEl.value);
+      });
+    }
+
     root.querySelectorAll('[data-dash-pay-name]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        callbacks.openQuickEntry({
+        cb.openQuickEntry({
           mode: 'expense',
-          monthIdx: uiState.activeMonthIdx,
+          monthIdx: ui.activeMonthIdx,
           bucket: btn.getAttribute('data-dash-pay-bucket'),
           budgetName: btn.getAttribute('data-dash-pay-name'),
           amount: parseFloat(btn.getAttribute('data-dash-pay-amt')) || undefined
@@ -10246,8 +11368,8 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
 
     root.querySelectorAll('[data-dash-edit-tx]').forEach(function (row) {
       row.addEventListener('click', function () {
-        callbacks.openQuickEntry({
-          monthIdx: uiState.activeMonthIdx,
+        cb.openQuickEntry({
+          monthIdx: ui.activeMonthIdx,
           editTxId: row.getAttribute('data-dash-edit-tx')
         });
       });
@@ -10350,13 +11472,185 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       + '</div>';
   }
 
+  function renderEnvelopeBucketSection(bKey, bData, cur, isAdding, expandedEnvelopeKey) {
+    var Engine = global.BudgetEngine;
+    var meta = Engine.BUCKET_META[bKey];
+    var isInc = !meta.isOutflow;
+    var bLabel = bucketLabel(bKey);
+    var defaultType = bKey === 'debts' ? 'DEBT' : bKey === 'savings' ? 'SAVE' : bKey === 'subscriptions' ? 'WANT' : 'NEED';
+
+    var cardsHtml = bData.items.map(function (it) {
+      var envKey = bKey + ':' + it.id;
+      var isExpanded = expandedEnvelopeKey === envKey;
+      var planned = Number(it.planned) || 0;
+      var actual = Number(it.actual) || 0;
+      var diff = Number(it.diff) || 0;
+      var rawPct = planned > 0 ? (actual / planned) * 100 : (actual > 0 ? 100 : 0);
+      var displayPct = Math.round(rawPct);
+      var barPct = Math.min(100, Math.max(0, rawPct));
+      var suggestedAmt = isInc ? Math.max(0, planned - actual) : Math.max(0, diff);
+
+      var statusCls;
+      var statusText;
+      if (!isInc) {
+        if (diff < 0) {
+          statusCls = 'envelope-status-over';
+          statusText = tr('Over {amt}', 'Excedido {amt}', { amt: Engine.formatCurrency(Math.abs(diff), cur) });
+        } else if (planned > 0 && Math.abs(diff) < 0.005) {
+          statusCls = 'envelope-status-paid';
+          statusText = tr('Funded / Paid', 'Cubierto / Pagado');
+        } else {
+          statusCls = (rawPct >= 80 && diff > 0) ? 'envelope-status-warn' : 'envelope-status-ok';
+          statusText = tr('{amt} left', '{amt} disp.', { amt: Engine.formatCurrency(diff, cur) });
+        }
+      } else {
+        if (diff > 0) {
+          statusCls = 'envelope-status-paid';
+          statusText = tr('+{amt} over', '+{amt} extra', { amt: Engine.formatCurrency(diff, cur) });
+        } else if (planned > 0 && Math.abs(diff) < 0.005) {
+          statusCls = 'envelope-status-paid';
+          statusText = tr('Received', 'Recibido');
+        } else {
+          var remInc = Math.max(0, planned - actual);
+          statusCls = remInc > 0 ? 'envelope-status-warn' : 'envelope-status-ok';
+          statusText = tr('{amt} remaining', '{amt} pendiente', { amt: Engine.formatCurrency(remInc, cur) });
+        }
+      }
+
+      var barColor;
+      if (!isInc && diff < 0) {
+        barColor = 'var(--error, #dc2626)';
+      } else if (!isInc && rawPct >= 80 && diff > 0) {
+        barColor = 'var(--warning, #d97706)';
+      } else if (bKey === 'savings') {
+        barColor = 'var(--chart-2, #2563eb)';
+      } else if (isInc) {
+        barColor = 'var(--success, #16a34a)';
+      } else {
+        barColor = 'var(--primary, #0f766e)';
+      }
+
+      var progressReadout = tr(
+        'Actual: {actual} / Planned: {planned} ({pct}%)',
+        'Real: {actual} / Planificado: {planned} ({pct}%)',
+        {
+          actual: Engine.formatCurrency(actual, cur),
+          planned: Engine.formatCurrency(planned, cur),
+          pct: displayPct
+        }
+      );
+
+      var editPanelHtml = '';
+      if (isExpanded) {
+        editPanelHtml = '<div class="envelope-edit-panel">'
+          + '<div class="row-wrap" style="gap:8px;">'
+          + '<label style="flex:2 1 150px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted-foreground,#6b7280);">'
+          + '<span>' + esc(tr('Name', 'Concepto')) + '</span>'
+          + '<input type="text" class="input input-sm" value="' + esc(it.name) + '" data-item-edit="name" data-bucket="' + bKey + '" data-item-id="' + esc(it.id) + '" data-focus-key="env-name-' + bKey + '-' + esc(it.id) + '" aria-label="' + esc(tr('Item name', 'Nombre del concepto')) + '" />'
+          + '</label>'
+          + '<label style="flex:1 1 95px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted-foreground,#6b7280);">'
+          + '<span>' + esc(tr('Planned', 'Planificado')) + '</span>'
+          + '<input type="number" step="0.01" min="0" class="input input-sm input-num" value="' + planned.toFixed(2) + '" data-item-edit="planned" data-bucket="' + bKey + '" data-item-id="' + esc(it.id) + '" data-focus-key="env-planned-' + bKey + '-' + esc(it.id) + '" aria-label="' + esc(tr('Planned amount', 'Monto planificado')) + '" />'
+          + '</label>'
+          + (meta.hasDue
+              ? '<label style="width:74px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted-foreground,#6b7280);">'
+                + '<span>' + esc(tr('Due Day', 'Día')) + '</span>'
+                + '<input type="number" min="1" max="31" class="input input-sm input-num" placeholder="—" value="' + (it.dueDay != null ? esc(it.dueDay) : '') + '" data-item-edit="dueDay" data-bucket="' + bKey + '" data-item-id="' + esc(it.id) + '" data-focus-key="env-due-' + bKey + '-' + esc(it.id) + '" aria-label="' + esc(tr('Due day', 'Día de pago')) + '" />'
+                + '</label>'
+              : '')
+          + (meta.hasType
+              ? '<label style="width:112px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted-foreground,#6b7280);">'
+                + '<span>' + esc(tr('Type', 'Tipo')) + '</span>'
+                + '<select class="select select-sm" data-item-edit="type" data-bucket="' + bKey + '" data-item-id="' + esc(it.id) + '" aria-label="' + esc(tr('50/30/20 type', 'Tipo 50/30/20')) + '">'
+                + Engine.ALLOC_TYPES.map(function (tp) {
+                    return '<option value="' + tp + '" ' + (it.type === tp ? 'selected' : '') + '>' + esc(allocTypeLabel(tp)) + '</option>';
+                  }).join('')
+                + '</select>'
+                + '</label>'
+              : '')
+          + '</div>'
+          + '<div class="row-between" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border,#e5e7eb);">'
+          + '<button type="button" class="btn btn-danger btn-xs" data-item-del="' + esc(it.id) + '" data-bucket="' + bKey + '">' + esc(tr('Delete', 'Eliminar')) + '</button>'
+          + '<button type="button" class="btn btn-soft btn-xs" data-toggle-envelope="' + esc(envKey) + '">' + esc(tr('Done', 'Listo')) + '</button>'
+          + '</div>'
+          + '</div>';
+      }
+
+      return '<div class="envelope-card ' + (isExpanded ? 'is-expanded' : '') + '">'
+        + '<div class="envelope-head" role="button" tabindex="0" aria-expanded="' + (isExpanded ? 'true' : 'false') + '" data-toggle-envelope="' + esc(envKey) + '">'
+        + '<div style="min-width:0;flex:1;">'
+        + '<div style="font-weight:650;font-size:14px;line-height:1.25;word-break:break-word;">' + esc(it.name) + '</div>'
+        + '<div class="envelope-meta">'
+        + (meta.hasType && it.type ? '<span class="badge ' + typeBadgeClass(it.type) + '" style="padding:1px 6px;font-size:11px;">' + esc(allocTypeLabel(it.type)) + '</span>' : '')
+        + (meta.hasDue && it.dueDay != null && it.dueDay !== '' ? '<span class="badge badge-muted" style="padding:1px 6px;font-size:11px;">' + esc(tr('Due {day}', 'Día {day}', { day: it.dueDay })) + '</span>' : '')
+        + '</div>'
+        + '</div>'
+        + '<span class="badge ' + statusCls + '">' + esc(statusText) + '</span>'
+        + '</div>'
+
+        + '<div class="row-between" style="gap:8px;align-items:center;">'
+        + '<div class="tnum text-muted" style="font-size:12px;line-height:1.3;">' + esc(progressReadout) + '</div>'
+        + '<button type="button" class="btn btn-soft btn-xs" data-quick-log-bucket="' + bKey + '" data-quick-log-name="' + esc(it.name) + '" data-quick-log-amt="' + suggestedAmt.toFixed(2) + '" title="' + esc(tr('Log transaction for {name}', 'Registrar movimiento para {name}', { name: it.name })) + '">' + esc(tr('+ Log', '+ Registrar')) + '</button>'
+        + '</div>'
+
+        + '<div class="envelope-bar-track"><div class="envelope-bar-fill" style="width:' + barPct.toFixed(1) + '%;background:' + barColor + ';"></div></div>'
+        + editPanelHtml
+        + '</div>';
+    }).join('');
+
+    var addRowHtml = isAdding
+      ? '<form class="row-wrap" style="padding:10px 0 2px;border-top:1px dashed var(--border,#e5e7eb);margin-top:10px;" data-add-item-form="' + bKey + '">'
+        + '<input type="text" class="input input-sm" name="name" placeholder="' + esc(tr('New {bucket} item...', 'Nuevo concepto de {bucket}...', { bucket: bLabel.toLowerCase() })) + '" style="flex:2 1 140px;" required />'
+        + '<input type="number" step="0.01" min="0" class="input input-sm input-num" name="planned" placeholder="' + esc(tr('Planned', 'Planificado')) + '" style="flex:1 1 85px;" />'
+        + (meta.hasDue ? '<input type="number" min="1" max="31" class="input input-sm input-num" name="dueDay" placeholder="' + esc(tr('Day', 'Día')) + '" style="width:66px;" />' : '')
+        + (meta.hasType
+            ? '<select class="select select-sm" name="type" style="width:96px;">'
+              + Engine.ALLOC_TYPES.map(function (tp) { return '<option value="' + tp + '" ' + (tp === defaultType ? 'selected' : '') + '>' + esc(allocTypeLabel(tp)) + '</option>'; }).join('')
+              + '</select>'
+            : '')
+        + '<button type="submit" class="btn btn-primary btn-sm">' + esc(tr('Add', 'Agregar')) + '</button>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-toggle-add-bucket="">' + esc(tr('Cancel', 'Cancelar')) + '</button>'
+        + '</form>'
+      : '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border,#e5e7eb);display:flex;justify-content:flex-start;">'
+        + '<button type="button" class="btn btn-soft btn-xs" data-toggle-add-bucket="' + bKey + '">' + esc(tr('+ Add Item', '+ Agregar')) + '</button>'
+        + '</div>';
+
+    var bucketDiffCls = isInc
+      ? (bData.diff >= 0 ? 'text-positive' : 'text-warning')
+      : (bData.diff >= 0 ? 'text-positive' : 'text-negative');
+
+    return '<div class="card card-compact">'
+      + '<div class="card-header" style="margin-bottom:12px;align-items:center;">'
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+      + '<span class="badge ' + bucketBadgeClass(bKey) + '">' + esc(bLabel) + '</span>'
+      + '<span class="text-muted" style="font-size:12.5px;">' + esc(tr('{n} items', '{n} conceptos', { n: bData.items.length })) + '</span>'
+      + '</div>'
+      + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+      + '<div class="tnum" style="font-size:13px;">'
+      + '<strong>' + esc(Engine.formatCurrency(bData.actual, cur)) + '</strong>'
+      + ' <span class="text-muted">/ ' + esc(Engine.formatCurrency(bData.planned, cur)) + '</span>'
+      + ' <span class="' + bucketDiffCls + '" style="font-weight:600;margin-left:4px;">(' + (bData.diff > 0 && isInc ? '+' : '') + esc(Engine.formatCurrency(bData.diff, cur)) + ')</span>'
+      + '</div>'
+      + '<button type="button" class="btn btn-soft btn-xs" data-toggle-add-bucket="' + (isAdding ? '' : bKey) + '">' + esc(tr('+ Add Item', '+ Agregar')) + '</button>'
+      + '</div>'
+      + '</div>'
+      + (cardsHtml
+          ? '<div class="envelope-grid">' + cardsHtml + '</div>'
+          : '<div class="empty-state" style="padding:14px;">' + tr('No items yet — click <strong>+ Add Item</strong> below.', 'Aún no hay conceptos — haz clic en <strong>+ Agregar</strong> abajo.') + '</div>')
+      + addRowHtml
+      + '</div>';
+  }
+
   function renderMonth(state, uiState) {
     var Engine = global.BudgetEngine;
     var Charts = global.BudgetCharts;
+    var ui = uiState || {};
     var cur = (state.settings && state.settings.currency) || '$';
-    var mIdx = typeof uiState.activeMonthIdx === 'number' ? uiState.activeMonthIdx : 11;
+    var mIdx = typeof ui.activeMonthIdx === 'number' ? ui.activeMonthIdx : 11;
     var mName = monthName(mIdx);
-    var subTab = uiState.monthSubTab || 'budget';
+    var subTab = ui.monthSubTab || 'budget';
+    var budgetMode = ui.monthBudgetMode === 'table' ? 'table' : 'cards';
+    var expandedEnvelopeKey = ui.expandedEnvelopeKey || null;
     var cm = Engine.computeMonth(state, mIdx);
     var moRaw = state.months[mIdx];
     var autoRoll = !!(state.settings && state.settings.autoRollover);
@@ -10400,6 +11694,32 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       ];
 
       var autoRollActive = autoRoll && mIdx > 0;
+
+      var modeBarHtml = '<div class="month-mode-bar">'
+        + '<div>'
+        + '<div class="card-title">' + esc(tr('Monthly Budget Buckets', 'Categorías del Presupuesto Mensual')) + '</div>'
+        + '<div class="card-subtitle">' + esc(budgetMode === 'cards'
+            ? tr('Tap any envelope to edit planned amount or details · Use + Log to record a transaction', 'Toca cualquier sobre para editar su monto o detalles · Usa + Registrar para anotar un movimiento')
+            : tr('Full spreadsheet view · Edit planned amounts, due days & 50/30/20 types inline', 'Vista de tabla completa · Edita montos planificados, días de pago y tipos 50/30/20 en línea')) + '</div>'
+        + '</div>'
+        + '<div class="segmented view-mode-switch" role="group" aria-label="' + esc(tr('Budget view mode', 'Modo de vista del presupuesto')) + '">'
+        + '<button type="button" class="segmented-btn ' + (budgetMode === 'cards' ? 'is-active' : '') + '" data-month-budget-mode="cards" aria-pressed="' + (budgetMode === 'cards' ? 'true' : 'false') + '">' + esc(tr('Envelope Cards', 'Tarjetas Sobre')) + '</button>'
+        + '<button type="button" class="segmented-btn ' + (budgetMode === 'table' ? 'is-active' : '') + '" data-month-budget-mode="table" aria-pressed="' + (budgetMode === 'table' ? 'true' : 'false') + '">' + esc(tr('Table View', 'Vista Tabla')) + '</button>'
+        + '</div>'
+        + '</div>';
+
+      var bucketsBodyHtml = budgetMode === 'table'
+        ? '<div class="grid-2">'
+          + Engine.BUCKETS.map(function (bk) {
+              return renderBucketCard(bk, cm.buckets[bk], cur, ui.monthAddingBucket === bk);
+            }).join('')
+          + '</div>'
+        : '<div class="stack-md">'
+          + Engine.BUCKETS.map(function (bk) {
+              return renderEnvelopeBucketSection(bk, cm.buckets[bk], cur, ui.monthAddingBucket === bk, expandedEnvelopeKey);
+            }).join('')
+          + '</div>';
+
       bodyHtml = '<div class="grid-3">'
         // Card 1: Financial Summary & Rollover
         + '<div class="card card-compact">'
@@ -10468,12 +11788,9 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         + '</tbody></table></div></div>'
         + '</div>'
 
-        // All 6 Editable Budget Tables
-        + '<div class="grid-2">'
-        + Engine.BUCKETS.map(function (bk) {
-            return renderBucketCard(bk, cm.buckets[bk], cur, uiState.monthAddingBucket === bk);
-          }).join('')
-        + '</div>';
+        // Mode switcher bar + All 6 Budget Sections (Envelope Cards or Table View)
+        + modeBarHtml
+        + bucketsBodyHtml;
     } else if (subTab === 'transactions') {
       var searchQ = String(uiState.txSearch || '').trim().toLowerCase();
       var bFilter = uiState.txBucketFilter || 'all';
@@ -10711,20 +12028,66 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
 
   function bindMonth(root, state, uiState, callbacks) {
     var Engine = global.BudgetEngine;
-    var mIdx = typeof uiState.activeMonthIdx === 'number' ? uiState.activeMonthIdx : 11;
+    var ui = uiState || {};
+    var cb = callbacks || {};
+    var mIdx = typeof ui.activeMonthIdx === 'number' ? ui.activeMonthIdx : 11;
+
+    function applyBudgetMode(mode) {
+      if (typeof cb.setMonthBudgetMode === 'function') {
+        cb.setMonthBudgetMode(mode);
+      } else if (typeof cb.setUiState === 'function') {
+        cb.setUiState({ monthBudgetMode: mode, expandedEnvelopeKey: null });
+      }
+    }
+
+    function applyToggleEnvelope(key) {
+      if (typeof cb.toggleEnvelopeExpand === 'function') {
+        cb.toggleEnvelopeExpand(key);
+      } else if (typeof cb.setUiState === 'function') {
+        cb.setUiState({ expandedEnvelopeKey: ui.expandedEnvelopeKey === key ? null : key });
+      }
+    }
 
     // Month pill switcher
     root.querySelectorAll('[data-month-pick]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        callbacks.setActiveMonth(parseInt(btn.getAttribute('data-month-pick'), 10));
+        cb.setActiveMonth(parseInt(btn.getAttribute('data-month-pick'), 10));
       });
     });
 
     // Sub-tabs
     root.querySelectorAll('[data-month-subtab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        callbacks.setUiState({ monthSubTab: btn.getAttribute('data-month-subtab') });
+        cb.setUiState({ monthSubTab: btn.getAttribute('data-month-subtab') });
       });
+    });
+
+    // Envelope Cards / Table View mode toggle
+    root.querySelectorAll('[data-month-budget-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-month-budget-mode');
+        if (mode === 'cards' || mode === 'table') {
+          applyBudgetMode(mode);
+        }
+      });
+    });
+
+    // Expand / collapse envelope inline editor
+    root.querySelectorAll('[data-toggle-envelope]').forEach(function (el) {
+      function handleToggle(e) {
+        if (e && e.target && e.target.closest && e.target.closest('[data-quick-log-bucket]')) return;
+        var key = el.getAttribute('data-toggle-envelope');
+        if (key) applyToggleEnvelope(key);
+      }
+      el.addEventListener('click', handleToggle);
+      if (el.tagName !== 'BUTTON') {
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleToggle(e);
+          }
+        });
+      }
     });
 
     // Rollover edits
@@ -10732,7 +12095,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       inp.addEventListener('change', function () {
         var field = inp.getAttribute('data-rollover-edit');
         var val = parseFloat(inp.value) || 0;
-        callbacks.commit(function (st) {
+        cb.commit(function (st) {
           if (st.months[mIdx]) st.months[mIdx][field] = val;
         }, tr('Rollover updated', 'Saldo anterior actualizado'));
       });
@@ -10743,7 +12106,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
     if (autoRollEl) {
       autoRollEl.addEventListener('change', function () {
         var checked = autoRollEl.checked;
-        callbacks.commit(function (st) {
+        cb.commit(function (st) {
           st.settings.autoRollover = checked;
         }, checked
           ? tr('Auto-rollover enabled', 'Arrastre automático activado')
@@ -10757,7 +12120,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         var field = inp.getAttribute('data-insight-day');
         var maxD = Engine.daysInMonth((state.settings && state.settings.year) || 2026, mIdx);
         var val = Math.max(1, Math.min(maxD, parseInt(inp.value, 10) || 1));
-        callbacks.commit(function (st) {
+        cb.commit(function (st) {
           if (st.months[mIdx]) st.months[mIdx][field] = val;
         });
       });
@@ -10769,7 +12132,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         var field = el.getAttribute('data-item-edit');
         var bKey = el.getAttribute('data-bucket');
         var itemId = el.getAttribute('data-item-id');
-        callbacks.commit(function (st) {
+        cb.commit(function (st) {
           var list = st.months[mIdx] && st.months[mIdx].buckets[bKey];
           if (!list) return;
           var existing = list.find(function (x) { return x.id === itemId; });
@@ -10789,7 +12152,11 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       btn.addEventListener('click', function () {
         var itemId = btn.getAttribute('data-item-del');
         var bKey = btn.getAttribute('data-bucket');
-        callbacks.commit(function (st) {
+        var envKey = bKey + ':' + itemId;
+        if (ui.expandedEnvelopeKey === envKey) {
+          applyToggleEnvelope(envKey);
+        }
+        cb.commit(function (st) {
           Engine.deleteBudgetItem(st, mIdx, bKey, itemId);
         }, tr('Budget item removed', 'Concepto eliminado'));
       });
@@ -10798,7 +12165,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
     // Toggle inline Add Item form
     root.querySelectorAll('[data-toggle-add-bucket]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        callbacks.setUiState({ monthAddingBucket: btn.getAttribute('data-toggle-add-bucket') || null });
+        cb.setUiState({ monthAddingBucket: btn.getAttribute('data-toggle-add-bucket') || null });
       });
     });
 
@@ -10812,24 +12179,41 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         var planned = parseFloat(form.elements.planned && form.elements.planned.value) || 0;
         var dueDay = form.elements.dueDay && form.elements.dueDay.value ? parseInt(form.elements.dueDay.value, 10) : null;
         var type = form.elements.type ? form.elements.type.value : null;
-        callbacks.commit(function (st) {
+        cb.commit(function (st) {
           Engine.upsertBudgetItem(st, mIdx, bKey, { name: name, planned: planned, dueDay: dueDay, type: type });
         }, tr('Added "{name}"', 'Se agregó "{name}"', { name: name }));
-        callbacks.setUiState({ monthAddingBucket: null });
+        cb.setUiState({ monthAddingBucket: null });
       });
     });
 
-    // One-click + Log button on row
+    // One-click + Log button on table row
     root.querySelectorAll('[data-row-log-name]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var bKey = btn.getAttribute('data-row-log-bucket');
         var mode = bKey === 'income' ? 'income' : bKey === 'savings' ? 'savings' : 'expense';
         var amt = parseFloat(btn.getAttribute('data-row-log-amt')) || undefined;
-        callbacks.openQuickEntry({
+        cb.openQuickEntry({
           mode: mode,
           monthIdx: mIdx,
           bucket: bKey,
           budgetName: btn.getAttribute('data-row-log-name'),
+          amount: amt
+        });
+      });
+    });
+
+    // One-click + Log button on envelope card
+    root.querySelectorAll('[data-quick-log-bucket][data-quick-log-name]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        var bKey = btn.getAttribute('data-quick-log-bucket');
+        var mode = bKey === 'income' ? 'income' : bKey === 'savings' ? 'savings' : 'expense';
+        var amt = parseFloat(btn.getAttribute('data-quick-log-amt')) || undefined;
+        cb.openQuickEntry({
+          mode: mode,
+          monthIdx: mIdx,
+          bucket: bKey,
+          budgetName: btn.getAttribute('data-quick-log-name'),
           amount: amt
         });
       });
@@ -14834,11 +16218,13 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
     return map[view] || { title: tr('Annual Budget', 'Presupuesto Anual'), subtitle: '' };
   }
 
-  function getIconSvg(name) {
+  function getIconSvg(name, size) {
+    const px = size || 16;
     const icons = {
       dashboard: '<path d="M3 3h8v8H3V3zm10 0h8v5h-8V3zM3 13h8v8H3v-8zm10-3h8v11h-8V10z"/>',
       'calendar-month': '<path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8H5v10h14V10z"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      tools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
       table: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/>',
       'calendar-check': '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/>',
       shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
@@ -14857,7 +16243,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
     };
     const path = icons[name] || '';
     const isFilled = name === 'dashboard' || name === 'calendar-month';
-    return `<svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="${isFilled ? 'currentColor' : 'none'}" stroke="${isFilled ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    return `<svg class="nav-icon" width="${px}" height="${px}" viewBox="0 0 24 24" fill="${isFilled ? 'currentColor' : 'none'}" stroke="${isFilled ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
   }
 
   function escHtml(str) {
@@ -15056,10 +16442,27 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       syncBusyAction: null,
     };
 
+    function getInitialMonthBudgetMode() {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const saved = window.localStorage.getItem('annual_budget_month_view_mode');
+          if (saved === 'cards' || saved === 'table') return saved;
+        }
+      } catch (_) {
+        // Ignore storage restrictions
+      }
+      return typeof window !== 'undefined' && window.innerWidth <= 767 ? 'cards' : 'table';
+    }
+
     const uiState = {
       view: 'dashboard',
       activeMonthIdx: defaultMonthIdx,
       monthSubTab: 'budget',
+      monthBudgetMode: getInitialMonthBudgetMode(),
+      expandedEnvelopeKey: null,
+      dashFilter: null,
+      dashTxSearch: '',
+      toolsSheetOpen: false,
       settingsSubTab: 'categories',
       sidebarOpen: false,
       txSearch: '',
@@ -15136,17 +16539,27 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
 
     function captureFocusState() {
       const active = document.activeElement;
-      if (!active || !active.dataset || !active.dataset.focusKey) return null;
+      if (!active) return null;
+      const key = active.dataset && active.dataset.focusKey ? active.dataset.focusKey : null;
+      const id = active.id || null;
+      if (!key && !id) return null;
       return {
-        key: active.dataset.focusKey,
+        key,
+        id,
         selectionStart: typeof active.selectionStart === 'number' ? active.selectionStart : null,
         selectionEnd: typeof active.selectionEnd === 'number' ? active.selectionEnd : null,
       };
     }
 
     function restoreFocusState(focusInfo) {
-      if (!focusInfo || !focusInfo.key) return;
-      const target = document.querySelector(`[data-focus-key="${CSS.escape(focusInfo.key)}"]`);
+      if (!focusInfo) return;
+      let target = null;
+      if (focusInfo.key) {
+        target = document.querySelector(`[data-focus-key="${CSS.escape(focusInfo.key)}"]`);
+      }
+      if (!target && focusInfo.id) {
+        target = document.getElementById(focusInfo.id);
+      }
       if (!target) return;
       try {
         target.focus({ preventScroll: true });
@@ -15421,6 +16834,9 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
             : 0;
         uiState.activeMonthIdx = mIdx;
         uiState.calendarMonthIdx = mIdx;
+        uiState.dashFilter = null;
+        uiState.expandedEnvelopeKey = null;
+        uiState.toolsSheetOpen = false;
         persistStore();
         scheduleAutoSyncForActiveYear();
         render();
@@ -15442,7 +16858,10 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
             : 0;
         uiState.activeMonthIdx = mIdx;
         uiState.calendarMonthIdx = mIdx;
+        uiState.dashFilter = null;
+        uiState.expandedEnvelopeKey = null;
         uiState.sidebarOpen = false;
+        uiState.toolsSheetOpen = false;
         uiState.confirmDeleteYear = null;
         persistStore();
         if (uiState.view === 'month') {
@@ -15454,6 +16873,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
 
       openNewYearModal() {
         uiState.sidebarOpen = false;
+        uiState.toolsSheetOpen = false;
         uiState.newYearDraft = buildDefaultNewYearDraft();
         uiState.newYearModalOpen = true;
         renderPreservingViewport();
@@ -15485,6 +16905,9 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
             : 0;
         uiState.activeMonthIdx = mIdx;
         uiState.calendarMonthIdx = mIdx;
+        uiState.dashFilter = null;
+        uiState.expandedEnvelopeKey = null;
+        uiState.toolsSheetOpen = false;
         uiState.confirmDeleteYear = null;
         persistStore();
         render();
@@ -16005,9 +17428,15 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         if (!VALID_VIEWS.has(view)) return;
         uiState.view = view;
         uiState.sidebarOpen = false;
+        uiState.toolsSheetOpen = false;
         if (opts) {
           if (typeof opts.monthIdx === 'number') {
-            uiState.activeMonthIdx = Math.max(0, Math.min(11, opts.monthIdx));
+            const nextMonth = Math.max(0, Math.min(11, opts.monthIdx));
+            if (nextMonth !== uiState.activeMonthIdx) {
+              uiState.dashFilter = null;
+              uiState.expandedEnvelopeKey = null;
+            }
+            uiState.activeMonthIdx = nextMonth;
             uiState.calendarMonthIdx = uiState.activeMonthIdx;
             if (state.settings) state.settings.activeMonthIdx = uiState.activeMonthIdx;
             store.years[String(store.activeYear)] = state;
@@ -16027,6 +17456,8 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         const clamped = Math.max(0, Math.min(11, Number(monthIdx) || 0));
         uiState.activeMonthIdx = clamped;
         uiState.calendarMonthIdx = clamped;
+        uiState.dashFilter = null;
+        uiState.expandedEnvelopeKey = null;
         if (state.settings) {
           state.settings.activeMonthIdx = clamped;
           store.years[String(store.activeYear)] = state;
@@ -16036,6 +17467,73 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
           syncHash('month', clamped);
         }
         render();
+      },
+
+      setMonthBudgetMode(mode) {
+        const next = mode === 'cards' ? 'cards' : 'table';
+        uiState.monthBudgetMode = next;
+        uiState.expandedEnvelopeKey = null;
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem('annual_budget_month_view_mode', next);
+          }
+        } catch (_) {
+          // Ignore storage restrictions
+        }
+        renderPreservingViewport();
+      },
+
+      toggleEnvelopeExpand(key) {
+        const nextKey = key == null || key === '' ? null : String(key);
+        uiState.expandedEnvelopeKey = uiState.expandedEnvelopeKey === nextKey ? null : nextKey;
+        renderPreservingViewport();
+      },
+
+      setDashFilter(filterOrNull) {
+        if (!filterOrNull || typeof filterOrNull !== 'object') {
+          uiState.dashFilter = null;
+        } else {
+          uiState.dashFilter = {
+            kind: String(filterOrNull.kind || ''),
+            value: String(filterOrNull.value || ''),
+            label: String(filterOrNull.label || filterOrNull.value || ''),
+          };
+        }
+        renderPreservingViewport();
+      },
+
+      setDashTxSearch(val) {
+        const active = document.activeElement;
+        const isSearchFocused = Boolean(active && active.id === 'dash-tx-search');
+        const selStart = isSearchFocused && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+        const selEnd = isSearchFocused && typeof active.selectionEnd === 'number' ? active.selectionEnd : null;
+        uiState.dashTxSearch = String(val == null ? '' : val);
+        renderPreservingViewport();
+        if (isSearchFocused) {
+          const nextEl = document.getElementById('dash-tx-search');
+          if (nextEl) {
+            try {
+              nextEl.focus({ preventScroll: true });
+              if (selStart != null && typeof nextEl.setSelectionRange === 'function') {
+                nextEl.setSelectionRange(selStart, selEnd != null ? selEnd : selStart);
+              }
+            } catch (_) {
+              // Ignore selection errors
+            }
+          }
+        }
+      },
+
+      toggleToolsSheet() {
+        uiState.sidebarOpen = false;
+        uiState.toolsSheetOpen = !uiState.toolsSheetOpen;
+        renderPreservingViewport();
+      },
+
+      closeToolsSheet() {
+        if (!uiState.toolsSheetOpen) return;
+        uiState.toolsSheetOpen = false;
+        renderPreservingViewport();
       },
 
       setUiState(patch, opts) {
@@ -16052,6 +17550,10 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       },
 
       openQuickEntry(opts) {
+        if (uiState.toolsSheetOpen) {
+          uiState.toolsSheetOpen = false;
+          renderModal();
+        }
         if (window.BudgetQuickEntry && typeof window.BudgetQuickEntry.open === 'function') {
           const merged = Object.assign(
             { monthIdx: uiState.activeMonthIdx },
@@ -16099,9 +17601,9 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       },
     };
 
-    function renderYearSwitcherHtml(activeYear, availableYears, isFullWidth) {
+    function renderYearSwitcherHtml(activeYear, availableYears, isFullWidth, extraClass) {
       return `
-        <div class="year-switcher-pill ${isFullWidth ? 'year-switcher-pill-full' : ''}" role="group" aria-label="${escHtml(tr('Budget year switcher', 'Selector de año presupuestal'))}">
+        <div class="year-switcher-pill ${isFullWidth ? 'year-switcher-pill-full' : ''} ${extraClass || ''}" role="group" aria-label="${escHtml(tr('Budget year switcher', 'Selector de año presupuestal'))}">
           <select class="year-pill-select" data-action="switch-year" aria-label="${escHtml(tr('Select budget year', 'Seleccionar año presupuestal'))}">
             ${availableYears
               .map(
@@ -16261,21 +17763,21 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
             <button type="button" class="icon-btn mobile-menu-btn" data-action="open-sidebar" aria-label="${escHtml(tr('Open menu', 'Abrir menú'))}">
               ${getIconSvg('menu')}
             </button>
-            <div style="min-width:0">
+            <div class="topbar-title-wrap" style="min-width:0">
               <div class="topbar-title-row">
                 <h1 class="topbar-title">${escHtml(meta.title)}</h1>
                 ${
                   sampleActive
-                    ? `<button type="button" class="sample-badge" data-action="go-sample-settings" title="${escHtml(tr('Currently viewing sample data — click to customize or reset in Settings', 'Viendo datos de ejemplo — haz clic para personalizar o restablecer en Configuración'))}">${escHtml(tr('Sample Data', 'Datos de Ejemplo'))}</button>`
+                    ? `<button type="button" class="sample-badge desktop-only-topbar" data-action="go-sample-settings" title="${escHtml(tr('Currently viewing sample data — click to customize or reset in Settings', 'Viendo datos de ejemplo — haz clic para personalizar o restablecer en Configuración'))}">${escHtml(tr('Sample Data', 'Datos de Ejemplo'))}</button>`
                     : ''
                 }
               </div>
-              <p class="topbar-subtitle">${escHtml(meta.subtitle)}</p>
+              <p class="topbar-subtitle desktop-only-topbar">${escHtml(meta.subtitle)}</p>
             </div>
           </div>
 
           <div class="topbar-right">
-            <div class="quick-prefs-bar is-compact">
+            <div class="quick-prefs-bar is-compact desktop-only-topbar">
               <button
                 type="button"
                 class="theme-toggle-btn"
@@ -16306,7 +17808,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
                 : ''
             }
 
-            ${renderYearSwitcherHtml(year, availableYears, false)}
+            ${renderYearSwitcherHtml(year, availableYears, false, 'desktop-only-topbar')}
 
             ${
               showMonthPill
@@ -16329,13 +17831,129 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
                 : ''
             }
 
-            <button type="button" class="btn btn-primary topbar-cta" data-action="open-quick-entry">
+            <button type="button" class="btn btn-primary topbar-cta desktop-only-topbar" data-action="open-quick-entry">
               ${getIconSvg('plus')}
               <span>${escHtml(tr('Add Entry', 'Registrar'))}</span>
               <kbd class="kbd-chip kbd-on-primary">N</kbd>
             </button>
           </div>
         </header>
+      `;
+    }
+
+    function renderMobileBottomNav() {
+      const isToolsActive = TOOL_VIEWS.has(uiState.view) || uiState.toolsSheetOpen;
+      const isDashActive = uiState.view === 'dashboard' && !uiState.toolsSheetOpen;
+      const isMonthActive = uiState.view === 'month' && !uiState.toolsSheetOpen;
+      const isSettingsActive = uiState.view === 'settings' && !uiState.toolsSheetOpen;
+
+      return `
+        <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="${escHtml(tr('Mobile navigation', 'Navegación móvil'))}">
+          <button
+            type="button"
+            class="mobile-bottom-btn ${isDashActive ? 'is-active' : ''}"
+            data-nav-view="dashboard"
+            aria-current="${isDashActive ? 'page' : 'false'}"
+          >
+            ${getIconSvg('home', 18)}
+            <span class="mobile-bottom-label">${escHtml(tr('Home', 'Inicio'))}</span>
+          </button>
+
+          <button
+            type="button"
+            class="mobile-bottom-btn ${isMonthActive ? 'is-active' : ''}"
+            data-nav-view="month"
+            aria-current="${isMonthActive ? 'page' : 'false'}"
+          >
+            ${getIconSvg('calendar-month', 18)}
+            <span class="mobile-bottom-label">${escHtml(tr('Month', 'Mes'))}</span>
+          </button>
+
+          <div class="mobile-fab-slot">
+            <button
+              type="button"
+              id="mobile-bottom-add"
+              class="mobile-fab-btn"
+              data-action="open-quick-entry"
+              aria-label="${escHtml(tr('Add Entry', 'Registrar'))}"
+              title="${escHtml(tr('Add Entry', 'Registrar'))}"
+            >
+              ${getIconSvg('plus', 18)}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="mobile-bottom-btn ${isToolsActive ? 'is-active' : ''}"
+            data-action="toggle-tools-sheet"
+            aria-expanded="${uiState.toolsSheetOpen ? 'true' : 'false'}"
+            aria-controls="mobile-tools-sheet"
+          >
+            ${getIconSvg('tools', 18)}
+            <span class="mobile-bottom-label">${escHtml(tr('Tools', 'Herram.'))}</span>
+          </button>
+
+          <button
+            type="button"
+            class="mobile-bottom-btn ${isSettingsActive ? 'is-active' : ''}"
+            data-nav-view="settings"
+            aria-current="${isSettingsActive ? 'page' : 'false'}"
+          >
+            ${getIconSvg('settings', 18)}
+            <span class="mobile-bottom-label">${escHtml(tr('Settings', 'Ajustes'))}</span>
+          </button>
+        </nav>
+      `;
+    }
+
+    function renderMobileToolsSheet() {
+      const navGroups = getNavGroups();
+      const toolsGroup = navGroups.find((g) => g.items && g.items.some((i) => TOOL_VIEWS.has(i.id)));
+      const toolItems = toolsGroup ? toolsGroup.items : [];
+
+      return `
+        <div
+          class="mobile-tools-sheet-backdrop"
+          id="mobile-tools-sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mobile-tools-sheet-title"
+        >
+          <div class="mobile-tools-sheet" id="mobile-tools-sheet">
+            <div class="mobile-tools-handle" aria-hidden="true"></div>
+            <div class="mobile-tools-sheet-head">
+              <h2 class="mobile-tools-sheet-title" id="mobile-tools-sheet-title">
+                ${escHtml(tr('Planning Tools', 'Herramientas de Planeación'))}
+              </h2>
+              <button
+                type="button"
+                class="icon-btn"
+                data-action="close-tools-sheet"
+                aria-label="${escHtml(tr('Close tools menu', 'Cerrar menú de herramientas'))}"
+              >
+                ${getIconSvg('close', 16)}
+              </button>
+            </div>
+            <div class="mobile-tools-grid">
+              ${toolItems
+                .map((item) => {
+                  const active = uiState.view === item.id;
+                  return `
+                    <button
+                      type="button"
+                      class="mobile-tool-tile ${active ? 'is-active' : ''}"
+                      data-tool-nav="${escHtml(item.id)}"
+                      aria-current="${active ? 'page' : 'false'}"
+                    >
+                      <span class="mobile-tool-icon">${getIconSvg(item.icon, 18)}</span>
+                      <span class="mobile-tool-label">${escHtml(item.label)}</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        </div>
       `;
     }
 
@@ -16513,123 +18131,149 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         document.body.appendChild(modalRoot);
       }
 
-      if (!uiState.newYearModalOpen) {
-        modalRoot.innerHTML = '';
+      if (uiState.newYearModalOpen) {
+        modalRoot.innerHTML = renderNewYearModal();
+
+        const backdrop = modalRoot.querySelector('#new-year-modal-backdrop');
+        if (backdrop) {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) callbacks.closeNewYearModal();
+          });
+        }
+
+        modalRoot.querySelectorAll('[data-action="close-new-year-modal"]').forEach((btn) => {
+          btn.addEventListener('click', () => callbacks.closeNewYearModal());
+        });
+
+        const targetInp = modalRoot.querySelector('#ny-target-year');
+        if (targetInp) {
+          targetInp.addEventListener('input', () => {
+            const val = parseInt(targetInp.value, 10);
+            if (!Number.isNaN(val)) {
+              uiState.newYearDraft.targetYear = val;
+              uiState.newYearDraft.error = '';
+              const submitBtn = modalRoot.querySelector('button[type="submit"]');
+              if (submitBtn) {
+                submitBtn.textContent = tr('Create {year} Budget', 'Crear Presupuesto {year}', { year: val });
+              }
+            }
+          });
+        }
+
+        const sourceSel = modalRoot.querySelector('#ny-source-year');
+        if (sourceSel) {
+          sourceSel.addEventListener('change', () => {
+            uiState.newYearDraft.sourceYear = sourceSel.value;
+            uiState.newYearDraft.error = '';
+            renderModal();
+          });
+        }
+
+        modalRoot.querySelectorAll('[data-ny-check]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const key = cb.getAttribute('data-ny-check');
+            if (key && uiState.newYearDraft) {
+              uiState.newYearDraft[key] = cb.checked;
+            }
+          });
+        });
+
+        const form = modalRoot.querySelector('#new-year-modal-form');
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const draft = uiState.newYearDraft || buildDefaultNewYearDraft();
+            const targetYear = parseInt(targetInp ? targetInp.value : draft.targetYear, 10);
+            if (Number.isNaN(targetYear) || targetYear < 2020 || targetYear > 2050) {
+              draft.error = tr('Please enter a valid year between 2020 and 2050.', 'Ingresa un año válido entre 2020 y 2050.');
+              renderModal();
+              return;
+            }
+            if (store.years[String(targetYear)]) {
+              draft.error = tr(
+                'A {year} budget already exists. Switch to it or choose a different year.',
+                'Ya existe un presupuesto para {year}. Cambia a ese año o elige uno diferente.',
+                { year: targetYear }
+              );
+              renderModal();
+              return;
+            }
+
+            const sourceYear = draft.sourceYear === 'blank' ? null : parseInt(draft.sourceYear, 10);
+            const options = {
+              sourceYear,
+              carryAccounts: Boolean(draft.carryAccounts),
+              carryCategories: Boolean(draft.carryCategories),
+              carryRollover: Boolean(draft.carryRollover),
+              carrySinkingFunds: Boolean(draft.carrySinkingFunds),
+              carryEmergencyFund: Boolean(draft.carryEmergencyFund),
+              carryDebts: Boolean(draft.carryDebts),
+              carryNetWorth: Boolean(draft.carryNetWorth),
+              carryInvestmentsAndHome: Boolean(draft.carryInvestmentsAndHome),
+            };
+
+            if (typeof Engine.createNewYear === 'function') {
+              const created = Engine.createNewYear(store, targetYear, options);
+              if (created && created.store) store = ensureStoreShape(created.store);
+            } else {
+              const blank = Engine.createBlankState(targetYear);
+              store.years[String(targetYear)] = blank;
+              store.activeYear = targetYear;
+            }
+
+            state = resolveActiveState();
+            uiState.activeMonthIdx = 0;
+            uiState.calendarMonthIdx = 0;
+            uiState.dashFilter = null;
+            uiState.expandedEnvelopeKey = null;
+            uiState.toolsSheetOpen = false;
+            uiState.newYearModalOpen = false;
+            persistStore();
+            render();
+
+            showToast(
+              sourceYear
+                ? tr(
+                    'Created {year} budget (carried forward from {src})',
+                    'Presupuesto {year} creado (con datos trasladados desde {src})',
+                    { year: targetYear, src: sourceYear }
+                  )
+                : tr('Created blank {year} budget', 'Presupuesto en blanco {year} creado', { year: targetYear }),
+              'success'
+            );
+
+            if (draft.createDriveSheet && isDriveConfigured()) {
+              callbacks.createYearInDrive(targetYear);
+            }
+          });
+        }
         return;
       }
 
-      modalRoot.innerHTML = renderNewYearModal();
+      if (uiState.toolsSheetOpen) {
+        modalRoot.innerHTML = renderMobileToolsSheet();
 
-      const backdrop = modalRoot.querySelector('#new-year-modal-backdrop');
-      if (backdrop) {
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) callbacks.closeNewYearModal();
+        const sheetBackdrop = modalRoot.querySelector('#mobile-tools-sheet-backdrop');
+        if (sheetBackdrop) {
+          sheetBackdrop.addEventListener('click', (e) => {
+            if (e.target === sheetBackdrop) callbacks.closeToolsSheet();
+          });
+        }
+
+        modalRoot.querySelectorAll('[data-action="close-tools-sheet"]').forEach((btn) => {
+          btn.addEventListener('click', () => callbacks.closeToolsSheet());
         });
+
+        modalRoot.querySelectorAll('[data-tool-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const viewId = btn.dataset.toolNav;
+            if (viewId) callbacks.navigate(viewId);
+          });
+        });
+        return;
       }
 
-      modalRoot.querySelectorAll('[data-action="close-new-year-modal"]').forEach((btn) => {
-        btn.addEventListener('click', () => callbacks.closeNewYearModal());
-      });
-
-      const targetInp = modalRoot.querySelector('#ny-target-year');
-      if (targetInp) {
-        targetInp.addEventListener('input', () => {
-          const val = parseInt(targetInp.value, 10);
-          if (!Number.isNaN(val)) {
-            uiState.newYearDraft.targetYear = val;
-            uiState.newYearDraft.error = '';
-            const submitBtn = modalRoot.querySelector('button[type="submit"]');
-            if (submitBtn) {
-              submitBtn.textContent = tr('Create {year} Budget', 'Crear Presupuesto {year}', { year: val });
-            }
-          }
-        });
-      }
-
-      const sourceSel = modalRoot.querySelector('#ny-source-year');
-      if (sourceSel) {
-        sourceSel.addEventListener('change', () => {
-          uiState.newYearDraft.sourceYear = sourceSel.value;
-          uiState.newYearDraft.error = '';
-          renderModal();
-        });
-      }
-
-      modalRoot.querySelectorAll('[data-ny-check]').forEach((cb) => {
-        cb.addEventListener('change', () => {
-          const key = cb.getAttribute('data-ny-check');
-          if (key && uiState.newYearDraft) {
-            uiState.newYearDraft[key] = cb.checked;
-          }
-        });
-      });
-
-      const form = modalRoot.querySelector('#new-year-modal-form');
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const draft = uiState.newYearDraft || buildDefaultNewYearDraft();
-          const targetYear = parseInt(targetInp ? targetInp.value : draft.targetYear, 10);
-          if (Number.isNaN(targetYear) || targetYear < 2020 || targetYear > 2050) {
-            draft.error = tr('Please enter a valid year between 2020 and 2050.', 'Ingresa un año válido entre 2020 y 2050.');
-            renderModal();
-            return;
-          }
-          if (store.years[String(targetYear)]) {
-            draft.error = tr(
-              'A {year} budget already exists. Switch to it or choose a different year.',
-              'Ya existe un presupuesto para {year}. Cambia a ese año o elige uno diferente.',
-              { year: targetYear }
-            );
-            renderModal();
-            return;
-          }
-
-          const sourceYear = draft.sourceYear === 'blank' ? null : parseInt(draft.sourceYear, 10);
-          const options = {
-            sourceYear,
-            carryAccounts: Boolean(draft.carryAccounts),
-            carryCategories: Boolean(draft.carryCategories),
-            carryRollover: Boolean(draft.carryRollover),
-            carrySinkingFunds: Boolean(draft.carrySinkingFunds),
-            carryEmergencyFund: Boolean(draft.carryEmergencyFund),
-            carryDebts: Boolean(draft.carryDebts),
-            carryNetWorth: Boolean(draft.carryNetWorth),
-            carryInvestmentsAndHome: Boolean(draft.carryInvestmentsAndHome),
-          };
-
-          if (typeof Engine.createNewYear === 'function') {
-            const created = Engine.createNewYear(store, targetYear, options);
-            if (created && created.store) store = ensureStoreShape(created.store);
-          } else {
-            const blank = Engine.createBlankState(targetYear);
-            store.years[String(targetYear)] = blank;
-            store.activeYear = targetYear;
-          }
-
-          state = resolveActiveState();
-          uiState.activeMonthIdx = 0;
-          uiState.calendarMonthIdx = 0;
-          uiState.newYearModalOpen = false;
-          persistStore();
-          render();
-
-          showToast(
-            sourceYear
-              ? tr(
-                  'Created {year} budget (carried forward from {src})',
-                  'Presupuesto {year} creado (con datos trasladados desde {src})',
-                  { year: targetYear, src: sourceYear }
-                )
-              : tr('Created blank {year} budget', 'Presupuesto en blanco {year} creado', { year: targetYear }),
-            'success'
-          );
-
-          if (draft.createDriveSheet && isDriveConfigured()) {
-            callbacks.createYearInDrive(targetYear);
-          }
-        });
-      }
+      modalRoot.innerHTML = '';
     }
 
     function renderActiveView() {
@@ -16705,6 +18349,8 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
               </div>
             </main>
           </div>
+
+          ${renderMobileBottomNav()}
         </div>
       `;
 
@@ -16717,6 +18363,7 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
 
       appEl.querySelectorAll('[data-action="open-sidebar"]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          uiState.toolsSheetOpen = false;
           uiState.sidebarOpen = true;
           render();
         });
@@ -16726,6 +18373,12 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         btn.addEventListener('click', () => {
           uiState.sidebarOpen = false;
           render();
+        });
+      });
+
+      appEl.querySelectorAll('[data-action="toggle-tools-sheet"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          callbacks.toggleToolsSheet();
         });
       });
 
@@ -16773,10 +18426,9 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
         });
       }
 
-      const addBtn = appEl.querySelector('[data-action="open-quick-entry"]');
-      if (addBtn) {
-        addBtn.addEventListener('click', () => callbacks.openQuickEntry());
-      }
+      appEl.querySelectorAll('[data-action="open-quick-entry"]').forEach((btn) => {
+        btn.addEventListener('click', () => callbacks.openQuickEntry());
+      });
 
       const sampleBadge = appEl.querySelector('[data-action="go-sample-settings"]');
       if (sampleBadge) {
@@ -16964,6 +18616,10 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
           callbacks.closeNewYearModal();
           return;
         }
+        if (uiState.toolsSheetOpen) {
+          callbacks.closeToolsSheet();
+          return;
+        }
         if (window.BudgetQuickEntry && typeof window.BudgetQuickEntry.close === 'function') {
           window.BudgetQuickEntry.close();
         }
@@ -16993,7 +18649,12 @@ html[data-theme="dark"] .topbar-sync-btn:hover:not(:disabled) {
       const parsed = parseHash();
       if (!parsed) return;
       uiState.view = parsed.view;
+      uiState.toolsSheetOpen = false;
       if (typeof parsed.monthIdx === 'number') {
+        if (parsed.monthIdx !== uiState.activeMonthIdx) {
+          uiState.dashFilter = null;
+          uiState.expandedEnvelopeKey = null;
+        }
         uiState.activeMonthIdx = parsed.monthIdx;
         uiState.calendarMonthIdx = parsed.monthIdx;
       }
